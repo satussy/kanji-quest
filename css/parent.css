@@ -1,0 +1,251 @@
+/* ===== 保護者（#/parent） — Stitch Parent_View 準拠 ===== */
+.parent-screen {
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+  font-family: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  color: #2B2B2B;
+  line-height: 1.6;
+}
+
+/* 今日のこえかけのヒント（藍のtint） */
+.p-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 20px;
+  background: #EDF0FF;
+  border: 2px solid rgba(46, 94, 170, 0.25);
+  border-radius: 16px;
+}
+.p-hint-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1E3F70;
+}
+.p-hint-icon { font-size: 24px; }
+.p-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1E3F70;
+  line-height: 1.4;
+}
+.p-quote {
+  margin: 0;
+  font-size: clamp(1rem, 3.8vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.7;
+  color: #2B2B2B;
+}
+.p-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #625E55;
+}
+
+/* きょう 出会った 漢字 / あつめた 漢字 */
+.p-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+@media (min-width: 640px) {
+  .p-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.p-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 2px solid #E0D6C4;
+  border-radius: 16px;
+}
+.p-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.p-count {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #EDF0FF;
+  color: #1E3F70;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p-chars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p-char {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 10px;
+  background: #F7F0E4;
+  border: 1px solid #E0D6C4;
+  border-radius: 12px;
+}
+.p-char-kanji {
+  font-family: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #2B2B2B;
+}
+.p-reading { font-size: 0.72rem; color: #625E55; }
+.p-note { margin: 0; font-size: 0.8rem; color: #625E55; }
+.p-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #2E5EAA;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.p-link .material-symbols-outlined { font-size: 18px; }
+.p-link:active { background: #EDF0FF; }
+
+/* きろく（書き取りで できた 字の きょうか） */
+.p-kiroku { margin: 0 0 16px; }
+.p-kiroku-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.p-kiroku-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #2B2B2B;
+  line-height: 1.35;
+}
+.p-samples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.p-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 8px 10px;
+  background: #FFFFFF;
+  border: 1px solid #E0D6C4;
+  border-radius: 12px;
+}
+.p-sample-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+}
+.p-sample-art svg { width: 100%; height: 100%; }
+.p-sample-kanji {
+  font-family: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #2B2B2B;
+}
+.p-sample-reading { font-size: 0.72rem; color: #625E55; }
+
+.p-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 20px;
+  background: #FFFFFF;
+  border: 2px dashed #E0D6C4;
+  border-radius: 16px;
+  text-align: center;
+}
+.p-empty p { margin: 0; font-size: 0.9rem; color: #625E55; }
+
+/* あそびかたの ポイント（緑のtint＝見守りのおだやかな表示） */
+.p-points {
+  margin: 0 0 16px;
+  padding: 20px;
+  background: #E8F5E9;
+  border: 1px solid #C8E2C9;
+  border-radius: 16px;
+}
+.p-points-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #2E7D32;
+}
+.p-points-icon { font-size: 22px; }
+.p-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.1em;
+}
+.p-points-list li {
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: #2B2B2B;
+}
+
+/* 導線 */
+.p-foot {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.p-foot .btn { flex: 1 1 auto; }
+
+/* フォーカス可視化 */
+.p-link:focus-visible,
+.p-foot .btn:focus-visible {
+  outline: 3px solid #2E5EAA;
+  outline-offset: 2px;
+}
+
+/* この画面ではグローバルな topbar / tabbar を出さない */
+body:has(.parent-screen) .topbar,
+body:has(.parent-screen) .tabbar { display: none; }
+
+@media (min-width: 640px) {
+  .parent-screen { padding: 24px 24px 56px; }
+  .p-title { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+}
+
+@media (max-width: 420px) {
+  .p-title { text-align: left; }
+}
+
+/* グローバルなタブバーが無いぶん、下の余白を詰める */
+.app-main:has(.parent-screen) { padding-bottom: 40px; }

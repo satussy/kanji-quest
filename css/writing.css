@@ -1,0 +1,21 @@
+/* writing 画面（Stitch準拠・装飾tintのみ） */
+.screen { padding: 16px; }
+.st-card { border-radius: 24px; } /* shared(styles.css=16px)からの上書き */
+.write-stage { display: flex; justify-content: center; margin: 16px 0 8px; }
+
+/* 詳細版：すみっコ＋コレクション＋完成演出 */
+.write-guide-wrap { width: 100%; max-width: 340px; aspect-ratio: 1 / 1; background: #FCF2E6; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+#writeCanvas { width: 100%; height: 100%; touch-action: none; }
+.write-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+
+/* 詳細版：すみっコ＋コレクション＋完成演出 */
+.write-corner { display: flex; align-items: flex-end; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+.write-corner .st-bubble { max-width: 78%; }
+.write-corner .st-creature { flex: 0 0 auto; width: 48px; height: 48px; }
+.write-collection { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.write-collection .st-collection-link { font-weight: 700; font-size: 0.9rem; color: var(--indigo); text-decoration: none; }
+.write-collection .st-collection-link .material-symbols-outlined { font-size: 20px; }
+.write-collected { color: var(--muted); font-size: 0.85rem; }
+@media (min-width: 640px) {
+  .write-guide-wrap { max-width: 420px; }
+}

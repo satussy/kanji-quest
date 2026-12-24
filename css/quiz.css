@@ -1,0 +1,39 @@
+/* quiz 画面（Stitch準拠・装飾tintのみ） */
+.screen { padding: 16px; }
+.st-card { border-radius: 24px; } /* shared(styles.css=16px)からの上書き */
+
+/* 詳細版：場面SVG＋「聞く」＋大きなカード＋すみっコ */
+.quiz-scene {
+  display: flex; justify-content: center; margin: 0 0 8px;
+}
+.quiz-scene svg { width: 100%; max-width: 300px; height: auto; }
+.quiz-question { text-align: center; margin: 8px 0 4px; }
+.quiz-reading {
+  font-family: var(--font-kanji, "Klee One", serif);
+  font-size: clamp(2rem, 9vw, 3rem); font-weight: 600; color: var(--ink-2);
+  line-height: 1.15;
+}
+.quiz-speak {
+  margin: 6px auto 0; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--indigo-tint); color: var(--indigo-dark);
+  border: 1px solid var(--indigo-container); border-radius: 9999px;
+  padding: 6px 14px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+}
+.quiz-speak:active { transform: scale(0.98); }
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.quiz-option {
+  padding: 20px 18px; border-radius: 18px; border: 2px solid var(--line);
+  background: var(--paper-lowest, #fff); font-size: 1.8rem;
+  font-family: var(--font-kanji, "Klee One", serif); color: var(--ink); cursor: pointer;
+  transition: transform .06s ease, background .15s ease;
+}
+.quiz-option:active { transform: scale(0.98); }
+.quiz-option.correct { border-color: #2E7D32; background: #E8F5E9; }
+.quiz-option.wrong { border-color: var(--vermilion, #E4572E); background: var(--tint-orange, #FFEEDE); }
+.quiz-option:disabled { cursor: default; opacity: .9; }
+.quiz-feedback { margin-top: 8px; }
+.quiz-feedback.gentle { color: var(--muted, #625E55); }
+.quiz-feedback .btn { margin-top: 10px; }
+@media (min-width: 640px) {
+  .quiz-options { grid-template-columns: repeat(3, 1fr); }
+}

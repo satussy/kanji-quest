@@ -1,0 +1,370 @@
+/* ============================================================
+   発見（#/kanji/<漢字>）— Stitch準拠
+   生成り紙 ＋ 墨 ＋ 藍 #2E5EAA。朱 #E4572E はお祝いのみ
+   （この画面では使わない）。緑 #2E7D32 / アンバー #F59E0B は
+   装飾tintにも使わない。角丸 16/24/9999、余白重視・タイポ主導。
+   index.html は全画面で共有するため、読み込みはグローバル。
+   ここでは全ルール（トークン含む）を .st-discovery 配下に
+   スコープし、他画面（Home の .st-card / .st-corner 等）に
+   影響させない。
+   ============================================================ */
+
+.st-discovery {
+  /* トークン（この画面内のみ） */
+  --d-paper: #FFF8EC;
+  --d-paper-2: #F7F0E4;
+  --d-paper-3: #EFE8DC;
+  --d-ink: #2B2B2B;
+  --d-ink-2: #001A40;
+  --d-muted: #625E55;
+  --d-muted-2: #959086;
+  --d-indigo: #2E5EAA;
+  --d-indigo-dark: #1E3F70;
+  --d-indigo-tint: #EDF0FF;
+  --d-indigo-container: #D7E2FF;
+  --d-line: #E0D6C4;
+  --d-radius: 16px;
+  --d-radius-lg: 24px;
+  --d-font-kanji: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --d-font-ui: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  padding: 0 20px 96px;
+  font-family: var(--d-font-ui);
+  color: var(--d-ink);
+}
+
+/* ---------- 共通カード ---------- */
+.st-discovery .st-card {
+  margin: 0 0 16px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 2px solid var(--d-line);
+  border-radius: var(--d-radius-lg);
+  box-shadow: 0 2px 10px rgba(0, 26, 64, 0.05);
+}
+.st-discovery .st-card-title {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--d-ink-2);
+}
+.st-discovery .st-card-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--d-muted-2);
+}
+
+/* ---------- え → せん → かんじ ---------- */
+.st-discovery .st-morph {
+  text-align: center;
+}
+.st-discovery .st-card-label {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--d-muted);
+}
+.st-discovery .st-morph-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.st-discovery .st-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 12px 8px;
+  background: var(--d-paper);
+  border: 2px solid var(--d-line);
+  border-radius: var(--d-radius);
+}
+.st-discovery .st-stage--canji {
+  background: var(--d-indigo-tint);
+  border-color: var(--d-indigo);
+}
+.st-discovery .st-stage-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+}
+.st-discovery .st-stage-art svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.st-discovery .st-stage-kanji {
+  font-family: var(--d-font-kanji);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--d-indigo);
+}
+.st-discovery .st-stage-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--d-muted);
+}
+.st-discovery .st-stage--canji .st-stage-label {
+  color: var(--d-indigo-dark);
+}
+.st-discovery .st-morph-note {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--d-muted);
+}
+
+/* ---------- ヒーロー（大きな漢字 / 読み / 意味 / 例） ---------- */
+.st-discovery .st-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 20px 24px;
+  text-align: center;
+}
+.st-discovery .st-hero-kanji {
+  font-family: var(--d-font-kanji);
+  font-weight: 600;
+  font-size: clamp(5rem, 22vw, 7rem);
+  line-height: 1;
+  color: var(--d-ink-2);
+}
+.st-discovery .st-hero-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+.st-discovery .st-reading {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--d-indigo);
+}
+.st-discovery .st-reading--on {
+  color: var(--d-indigo-dark);
+}
+.st-discovery .st-reading-sep {
+  font-size: 1.25rem;
+  color: var(--d-muted-2);
+}
+.st-discovery .st-hero-meaning {
+  margin: 0;
+  max-width: 32em;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--d-ink);
+}
+.st-discovery .st-examples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+}
+.st-discovery .st-example {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  padding: 10px 8px;
+  background: var(--d-paper-2);
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+}
+.st-discovery .st-example-kanji {
+  font-family: var(--d-font-kanji);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--d-ink-2);
+}
+.st-discovery .st-example-kanji rt {
+  font-family: var(--d-font-ui);
+  font-size: 0.5em;
+  color: var(--d-muted);
+}
+
+/* ---------- なり立ち ---------- */
+.st-discovery .st-origin-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--d-ink);
+}
+
+/* ---------- 熟語 ---------- */
+.st-discovery .st-compound-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.st-discovery .st-compound {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--d-line);
+  border-left: 4px solid var(--d-indigo);
+  border-radius: var(--d-radius);
+}
+.st-discovery .st-compound-word {
+  font-family: var(--d-font-kanji);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--d-ink-2);
+}
+.st-discovery .st-compound-reading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--d-indigo);
+}
+.st-discovery .st-compound-meaning {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--d-muted);
+}
+
+/* ---------- 導線（かいてみる / よみクイズ） ---------- */
+.st-discovery .st-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.st-discovery .st-btn {
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  font-family: var(--d-font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.st-discovery .st-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.st-discovery .st-btn .material-symbols-outlined {
+  font-size: 24px;
+}
+.st-discovery .st-btn--primary {
+  background: var(--d-indigo);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--d-indigo-dark);
+}
+.st-discovery .st-btn--primary:hover {
+  background: var(--d-indigo-dark);
+}
+.st-discovery .st-btn--secondary {
+  background: #FFFFFF;
+  color: var(--d-indigo);
+  border-color: var(--d-indigo);
+}
+.st-discovery .st-btn--secondary:hover {
+  background: var(--d-indigo-tint);
+}
+.st-discovery .st-btn:focus-visible {
+  outline: 3px solid var(--d-indigo-container);
+  outline-offset: 2px;
+}
+
+/* ---------- すみガイド（墨だまの相棒） ---------- */
+.st-discovery .st-corner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.st-discovery .st-bubble {
+  max-width: 78%;
+  padding: 10px 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--d-ink);
+  box-shadow: 0 2px 8px rgba(0, 26, 64, 0.06);
+}
+.st-discovery .st-creature {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+}
+
+/* ---------- 未登録の漢字 ---------- */
+.st-discovery .st-empty {
+  text-align: center;
+}
+.st-discovery .st-empty-text {
+  margin: 0 0 16px;
+  color: var(--d-muted);
+}
+
+/* ---------- レスポンシブ ---------- */
+@media (min-width: 640px) {
+  .st-discovery .st-actions {
+    flex-direction: row;
+  }
+  .st-discovery .st-actions .st-btn {
+    flex: 1 1 auto;
+  }
+  .st-discovery .st-compound-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .st-discovery .st-stage {
+    min-height: 148px;
+  }
+}
+
+@media (max-width: 359px) {
+  .st-discovery .st-dhead-title {
+    font-size: 1.125rem;
+  }
+  .st-discovery .st-dhead-eyebrow {
+    font-size: 0.6875rem;
+  }
+  .st-discovery .st-stage {
+    min-height: 112px;
+    padding: 8px 4px;
+  }
+  .st-discovery .st-stage-kanji {
+    font-size: 2rem;
+  }
+  .st-discovery .st-example-kanji {
+    font-size: 1.25rem;
+  }
+}
+
+/* ---------- 動きを減らす設定を尊重 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .st-discovery *,
+  .st-discovery *::before,
+  .st-discovery *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

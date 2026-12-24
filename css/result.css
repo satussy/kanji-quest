@@ -1,0 +1,364 @@
+/* ============================================================
+   成果（#/result）— Stitch準拠
+   「きょうの せいか」: 5この まる / きょう みつけた かんじ /
+   「これ よめる？」の タップで こたえ / やわらかい おわり
+   - 生成り 紙 + 墨 + 藍 #2E5EAA が主アクセント
+   - 朱 #E4572E は お祝い（はなまる/5こ たっせい/こたえ）のみ
+   - 緑・アンバーは 装飾に使わない
+   - すべての スタイルは .result-screen の 中だけ（他画面に 漏らさない）
+   ============================================================ */
+
+.result-screen {
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --r-2xl: 32px;
+  --r-full: 9999px;
+  --outline-variant: #CCC6BB;
+  --white: #FFFFFF;
+  --white-soft: #FFFDF8;
+
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+/* ---- ゴール：はなまるカード ---- */
+.result-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 20px;
+  text-align: center;
+  background: var(--white);
+  border: 2px solid rgba(228, 87, 46, 0.35);
+  border-radius: var(--r-xl);
+  box-shadow: 0 2px 10px rgba(0, 26, 64, 0.05);
+}
+.result-hero.is-met { border-color: var(--vermilion); }
+
+.result-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: var(--r-full);
+  font-size: 0.875rem; /* label-md 14 / 20 */
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  background: var(--indigo-tint);
+  color: var(--indigo-dark);
+}
+.result-hero.is-met .result-badge {
+  background: var(--vermilion-container);
+  color: var(--on-vermilion-container);
+}
+
+.result-circles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 320px;
+}
+.result-circle {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-family: var(--font-kanji);
+  font-size: 1.25rem; /* headline-md 20 */
+  font-weight: 700;
+  line-height: 1;
+}
+.result-circle.is-empty {
+  background: var(--paper-3);
+  border: 2px dashed var(--muted-2);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.result-circle.is-vermilion {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+}
+
+/* ---- きょう みつけた かんじ ---- */
+.result-shelf { margin: 0 0 16px; }
+
+.result-section-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 1.25rem; /* headline-md 20 / 28 */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.result-section-note {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 0.875rem; /* label-md 14 */
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.result-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.result-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 8px;
+  background: var(--white-soft);
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--r-md);
+}
+.result-tile-kanji {
+  font-family: var(--font-kanji);
+  font-weight: 600;
+  font-size: clamp(2rem, 9vw, 3rem); /* kanji-card 48 / 56 */
+  line-height: 1;
+  color: var(--indigo);
+}
+.result-tile-reading {
+  font-size: 0.75rem; /* label-sm 12 */
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+.result-tile.is-empty {
+  background: transparent;
+  border-style: dashed;
+}
+.result-tile.is-empty .result-tile-kanji { color: var(--muted-2); }
+.result-tile-more {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---- これ よめる？（タップで こたえ） ---- */
+.result-quiz { margin: 0 0 16px; }
+
+.result-reveal {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 20px;
+  font: inherit;
+  color: var(--ink);
+  text-align: center;
+  background: var(--white-soft);
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.result-reveal:hover { border-color: var(--indigo); }
+.result-reveal:active { transform: scale(0.99); }
+.result-reveal:focus-visible {
+  outline: 2px dashed var(--indigo);
+  outline-offset: 3px;
+}
+
+.result-reveal--answered {
+  cursor: default;
+  background: var(--paper-2);
+}
+.result-reveal--answered:hover { border-color: var(--outline-variant); }
+.result-reveal--answered:active { transform: none; }
+
+.result-reveal-prompt {
+  display: block;
+  margin: 0;
+  font-size: 1.25rem; /* headline-md 20 / 28 */
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--indigo);
+}
+.result-reveal--answered .result-reveal-prompt { color: var(--ink-2); }
+
+.result-reveal-kanji {
+  display: block;
+  font-family: var(--font-kanji);
+  font-weight: 600;
+  font-size: clamp(5rem, 22vw, 7rem); /* kanji-hero 84 mobile / 112 desktop */
+  line-height: 1;
+  color: var(--ink-2);
+}
+.result-reveal--answered .result-reveal-kanji {
+  font-size: clamp(3.5rem, 18vw, 5.5rem);
+  color: var(--ink-2);
+}
+
+.result-reveal-hint {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.result-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.result-answer-reading {
+  font-size: clamp(1.5rem, 6vw, 2.25rem); /* display-lg-mobile 26 / desktop 36 */
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--vermilion);
+}
+.result-answer-meta {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.result-answer-meta .on {
+  color: var(--indigo-dark);
+  font-weight: 700;
+}
+.result-answer-meta .kun { color: var(--muted); }
+.result-answer-meaning {
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink);
+  text-align: center;
+}
+
+.result-reveal-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+.result-reveal-actions .btn {
+  flex: 1 1 auto;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+/* ---- やわらかい おわり ---- */
+.result-closing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 20px;
+  text-align: center;
+  background: var(--paper-2);
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+}
+.result-closing-text {
+  margin: 0;
+  font-size: 1.125rem; /* body-lg 18 / 28 */
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.result-closing-next {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--indigo);
+}
+.result-closing-next ruby { font-size: 0.6em; }
+.result-closing-next rt { line-height: 1; }
+
+/* ---- すみっこ：おうちの ひとへ ---- */
+.result-corner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.result-bubble {
+  max-width: 78%;
+  padding: 8px 16px;
+  background: var(--white-soft);
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--r-full);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0, 26, 64, 0.06);
+}
+.result-creature {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- 導線（#app 内の ほかの 画面） ---- */
+.result-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.result-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--r-full);
+  background: var(--white-soft);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+.result-chip:hover {
+  background: var(--indigo-tint);
+  border-color: var(--indigo);
+  color: var(--indigo-dark);
+}
+.result-chip:active { transform: scale(0.98); }
+.result-chip:focus-visible {
+  outline: 2px dashed var(--indigo);
+  outline-offset: 3px;
+}
+
+/* ---- タブレット以上 ---- */
+@media (min-width: 640px) {
+  .result-hero { padding: 24px; }
+  .result-reveal { padding: 32px 24px; }
+  .result-closing { padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-reveal,
+  .result-chip { transition: none; }
+}

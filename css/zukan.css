@@ -1,0 +1,301 @@
+/* ============================================================
+   かんじずかん（#/zukan）— Stitch Collection.html 準拠
+   生成り紙 + 墨 + 藍 #2E5EAA。朱 #E4572E はお祝いのみ。
+   緑/アンバーは絵の装飾tintのみ（主アクセントにしない）。
+   フォント：漢字 Klee One / UI M PLUS Rounded 1c
+   ============================================================ */
+
+.zk-screen {
+  --zk-paper: #FFF8EC;
+  --zk-white: #FFFFFF;
+  --zk-ink: #2B2B2B;
+  --zk-ink-strong: #001A40;
+  --zk-muted: #625E55;
+  --zk-outline: #959086;
+  --zk-line: #CCC6BB;
+  --zk-surface-low: #F7F0E4;
+  --zk-surface: #EFE8DC;
+  --zk-indigo: #2E5EAA;
+  --zk-indigo-tint: #EDF0FF;
+  --zk-indigo-container: #D7E2FF;
+  --zk-ui: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --zk-kanji: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+
+  max-width: 672px;      /* Stitch max-w-2xl */
+  margin: 0 auto;
+  padding: 20px;         /* page-margin */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;             /* section */
+}
+
+/* ---- テーマの しぼりこみ（Stitch の filter pills） ---- */
+.zk-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;             /* gutter-sm */
+}
+
+.zk-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;              /* gutter-xs */
+}
+
+.zk-pill {
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 2px solid var(--zk-line);
+  background: var(--zk-white);
+  color: var(--zk-ink);
+  font-family: var(--zk-ui);
+  font-size: 1rem;       /* label-lg 16px */
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+}
+.zk-pill:hover { background: var(--zk-indigo-tint); }
+.zk-pill[aria-pressed="true"] {
+  background: var(--zk-indigo);
+  color: #FFFFFF;
+  border-color: var(--zk-indigo);
+}
+.zk-pill:focus-visible {
+  outline: 3px solid var(--zk-indigo-container);
+  outline-offset: 2px;
+}
+
+/* ---- 10字のコレクショングリッド ---- */
+.zk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;             /* gutter-md */
+}
+@media (min-width: 640px) {
+  .zk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.zk-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;             /* gutter-sm */
+  min-height: 168px;     /* Stitch min-h-[168px] */
+  padding: 16px;         /* p-gutter-md */
+  background: var(--zk-white);
+  border: 2px solid var(--zk-line);
+  border-radius: 32px;
+  color: var(--zk-ink);
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.zk-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 26, 64, .08);
+}
+.zk-item:active { transform: translateY(0) scale(.99); }
+.zk-item:focus-visible {
+  outline: 3px solid var(--zk-indigo);
+  outline-offset: 2px;
+}
+.zk-item[hidden] { display: none; }
+
+/* 収集済み：成り立ちの絵 + じぶんで かいたよ の枠 */
+.zk-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zk-origin {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: block;
+}
+.zk-origin svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.zk-thumb {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 8px;
+  background: var(--zk-paper);
+  border: 1px solid var(--zk-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--zk-kanji);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--zk-indigo);
+  overflow: hidden;
+}
+
+.zk-bottom {
+  text-align: center;
+}
+
+.zk-kanji {
+  font-family: var(--zk-kanji);
+  font-size: 48px;       /* kanji-card */
+  font-weight: 600;
+  line-height: 1;
+  color: var(--zk-ink-strong);
+}
+
+.zk-reading {
+  margin: 4px 0 0;
+  font-family: var(--zk-ui);
+  font-size: 0.875rem;   /* label-md */
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--zk-muted);
+}
+
+/* 未収集：破線 + ？ のシルエット */
+.zk-item.empty {
+  background: var(--zk-surface-low);
+  border: 2px dashed var(--zk-outline);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.zk-empty-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: var(--zk-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--zk-ui);
+  font-size: 1.625rem;   /* display-lg-mobile 26px */
+  font-weight: 700;
+  line-height: 1;
+  color: var(--zk-muted);
+}
+
+.zk-empty-label {
+  margin: 12px 0 0;
+  font-family: var(--zk-ui);
+  font-size: 0.75rem;    /* label-sm 12px */
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--zk-muted);
+}
+
+/* ---- すみちゃんの あいさつ（角の小さな墨滴ガイド） ---- */
+.zk-corner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.zk-bubble {
+  max-width: calc(100% - 56px);
+  background: var(--zk-white);
+  border: 2px solid var(--zk-line);
+  border-radius: 9999px;
+  padding: 12px 16px;
+  font-family: var(--zk-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--zk-ink);
+  text-align: center;
+}
+
+.zk-creature {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: block;
+}
+
+/* ---- 画面が狭いとき ---- */
+@media (hover: none) {
+  .zk-item:hover { transform: none; box-shadow: none; }
+  .zk-pill:hover { background: var(--zk-white); }
+  .zk-pill[aria-pressed="true"]:hover { background: var(--zk-indigo); }
+}
+@media (max-width: 639px) {
+}
+@media (max-width: 400px) {
+  .zk-item { min-height: 160px; }
+  .zk-kanji { font-size: 40px; }
+}
+
+/* ---- 検索・ページ送り・未収集表示 ---- */
+.zk-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--zk-ink);
+  background: var(--zk-white);
+  border: 2px solid var(--zk-line);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.zk-search:focus-visible { outline: 3px solid var(--zk-indigo); outline-offset: 2px; }
+
+.zk-item.is-new { opacity: 0.85; }
+.zk-state {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--zk-ink);
+  border: 1px solid var(--zk-line);
+  border-radius: 9999px;
+  padding: 1px 8px;
+}
+.zk-item.is-collected .zk-state { color: var(--zk-indigo); border-color: var(--zk-indigo); }
+
+.zk-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 8px;
+  font-family: var(--zk-ui);
+}
+.zk-page-btn {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--zk-indigo);
+  background: var(--zk-white);
+  border: 2px solid var(--zk-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.zk-page-btn:disabled { opacity: 0.4; cursor: default; }
+.zk-page-btn:not(:disabled):hover { background: var(--zk-indigo-tint); }
+.zk-page-info { font-weight: 700; color: var(--zk-ink); }
+.zk-collected-info { color: var(--zk-ink); opacity: 0.7; font-size: 0.85rem; width: 100%; text-align: center; }
+
+.zk-empty-hint {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--zk-ink);
+  opacity: 0.7;
+  padding: 24px 12px;
+}
