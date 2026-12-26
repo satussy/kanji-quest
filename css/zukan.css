@@ -1,23 +1,23 @@
 /* ============================================================
    かんじずかん（#/zukan）— Stitch Collection.html 準拠
-   生成り紙 + 墨 + 藍 #2E5EAA。朱 #E4572E はお祝いのみ。
+   生成り紙 + 墨 + ジャングルグリーン #1F5B3A。朱 #E4572E はお祝いのみ。
    緑/アンバーは絵の装飾tintのみ（主アクセントにしない）。
    フォント：漢字 Klee One / UI M PLUS Rounded 1c
    ============================================================ */
 
 .zk-screen {
-  --zk-paper: #FFF8EC;
+  --zk-paper: #F6F0E0;
   --zk-white: #FFFFFF;
-  --zk-ink: #2B2B2B;
-  --zk-ink-strong: #001A40;
-  --zk-muted: #625E55;
-  --zk-outline: #959086;
-  --zk-line: #CCC6BB;
-  --zk-surface-low: #F7F0E4;
-  --zk-surface: #EFE8DC;
-  --zk-indigo: #2E5EAA;
-  --zk-indigo-tint: #EDF0FF;
-  --zk-indigo-container: #D7E2FF;
+  --zk-ink: #22301F;
+  --zk-ink-strong: #102417;
+  --zk-muted: #5B6452;
+  --zk-outline: #A8A28F;
+  --zk-line: #CFC6B2;
+  --zk-surface-low: #EFE8D6;
+  --zk-surface: #E6DCC6;
+  --zk-indigo: #1F5B3A;
+  --zk-indigo-tint: #DCE7CF;
+  --zk-indigo-container: #CFE0C8;
   --zk-ui: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
   --zk-kanji: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
 
@@ -97,7 +97,7 @@
 }
 .zk-item:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 26, 64, .08);
+  box-shadow: 0 6px 18px rgba(31, 91, 58, .08);
 }
 .zk-item:active { transform: translateY(0) scale(.99); }
 .zk-item:focus-visible {

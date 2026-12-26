@@ -2,9 +2,9 @@
    成果（#/result）— Stitch準拠
    「きょうの せいか」: 5この まる / きょう みつけた かんじ /
    「これ よめる？」の タップで こたえ / やわらかい おわり
-   - 生成り 紙 + 墨 + 藍 #2E5EAA が主アクセント
+   - 生成り 紙 + 墨 + ジャングルグリーン #1F5B3A が主アクセント
    - 朱 #E4572E は お祝い（はなまる/5こ たっせい/こたえ）のみ
-   - 緑・アンバーは 装飾に使わない
+   - アンバーは ゴールカードの枠に 少量。緑は 使わない。
    - すべての スタイルは .result-screen の 中だけ（他画面に 漏らさない）
    ============================================================ */
 
@@ -15,9 +15,9 @@
   --r-xl: 24px;
   --r-2xl: 32px;
   --r-full: 9999px;
-  --outline-variant: #CCC6BB;
+  --outline-variant: #CFC6B2;
   --white: #FFFFFF;
-  --white-soft: #FFFDF8;
+  --white-soft: #FFFFFF;
 
   max-width: 680px;
   margin: 0 auto;
@@ -36,9 +36,9 @@
   padding: 20px;
   text-align: center;
   background: var(--white);
-  border: 2px solid rgba(228, 87, 46, 0.35);
+  border: 2px solid rgba(224, 163, 58, 0.45);
   border-radius: var(--r-xl);
-  box-shadow: 0 2px 10px rgba(0, 26, 64, 0.05);
+  box-shadow: 0 2px 10px rgba(31, 91, 58, 0.05);
 }
 .result-hero.is-met { border-color: var(--vermilion); }
 
@@ -308,7 +308,7 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--ink);
-  box-shadow: 0 2px 8px rgba(0, 26, 64, 0.06);
+  box-shadow: 0 2px 8px rgba(31, 91, 58, 0.06);
 }
 .result-creature {
   flex: 0 0 auto;

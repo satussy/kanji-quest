@@ -28,11 +28,11 @@
   transition: transform .06s ease, background .15s ease;
 }
 .quiz-option:active { transform: scale(0.98); }
-.quiz-option.correct { border-color: #2E7D32; background: #E8F5E9; }
-.quiz-option.wrong { border-color: var(--vermilion, #E4572E); background: var(--tint-orange, #FFEEDE); }
+.quiz-option.correct { border-color: #2E7D4F; background: #DCE7CF; }
+.quiz-option.wrong { border-color: var(--vermilion, #E4572E); background: var(--tint-orange, #F6E3C4); }
 .quiz-option:disabled { cursor: default; opacity: .9; }
 .quiz-feedback { margin-top: 8px; }
-.quiz-feedback.gentle { color: var(--muted, #625E55); }
+.quiz-feedback.gentle { color: var(--muted, #5B6452); }
 .quiz-feedback .btn { margin-top: 10px; }
 @media (min-width: 640px) {
   .quiz-options { grid-template-columns: repeat(3, 1fr); }

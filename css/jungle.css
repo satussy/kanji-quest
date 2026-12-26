@@ -1,0 +1,173 @@
+/* ============================================================
+   漢字探検隊！ — Jungle Expedition theme
+   温かい砂の紙 × 深いジャングルグリーン × 葉の装飾。
+   既存画面のレイアウト・文言・機能はそのままに、色と
+   装飾だけをジャングルへ寄せる（R1: ローカル変更）。
+   ============================================================ */
+
+:root {
+  --amber: #E0A33A;
+  --amber-dark: #B26A1E;
+  --amber-container: #F6E3C4;
+  --gold: #F2C14E;
+  --sand-deep: #E9DDC2;
+  --leaf: #2E7D4F;
+  --leaf-dark: #245F38;
+}
+
+/* 画面全体のごく薄い葉のテクスチャ（本文の可読性を優先して低彩度） */
+body {
+  background-color: var(--paper, #F6F0E0);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%231F5B3A' fill-opacity='0.05'%3E%3Cpath d='M30 40c14-18 38-24 58-14-10 18-32 28-58 14z'/%3E%3Cpath d='M120 80c16-12 36-10 46 6-12 16-34 18-46-6z'/%3E%3Cpath d='M50 140c-12 14-12 34 4 46 16-10 18-30 4-46z'/%3E%3Cpath d='M160 150c14 10 24 28 18 44-16-6-24-24-18-44z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* 上部のやわらかな木漏れ日（固定・操作不可） */
+.app {
+  position: relative;
+  z-index: 1;
+}
+.app::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(46, 125, 79, 0.12), rgba(46, 125, 79, 0));
+}
+
+/* ===== TOP: ブランドバー ===== */
+.st-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.st-brand-mark {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(31, 91, 58, 0.18));
+}
+.st-brand-name {
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== TOP: ヒーロー ===== */
+.st-hero {
+  position: relative;
+  padding: 2px 0 18px;
+}
+.st-hero::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 8C30 34 14 58 14 80a46 46 0 0 0 92 0c0-22-16-46-46-72Z' fill='none' stroke='%231F5B3A' stroke-width='3' stroke-opacity='0.20'/%3E%3Cpath d='M60 24v60' stroke='%231F5B3A' stroke-width='2' stroke-opacity='0.14'/%3E%3C/svg%3E") no-repeat right top / contain;
+}
+.st-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-chest {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 2px rgba(143, 90, 43, 0.25));
+}
+.st-concept {
+  margin: 8px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 特別チャレンジはアンバー寄りに（朱はお祝いのアクセントのみ残す） */
+.st-special {
+  background: var(--amber-container);
+  border-color: var(--amber);
+}
+.st-special-label {
+  color: #7A4A16;
+}
+.st-special-title,
+.st-special-kanji {
+  color: #4A2A10;
+}
+.st-special-arrow {
+  background: #FFFFFF;
+  border-color: #E0C9A8;
+}
+
+/* ===== 保護者画面の藍tintをジャングルへ ===== */
+.parent-screen {
+  color: var(--ink);
+}
+.p-hint {
+  background: var(--indigo-tint);
+  border-color: rgba(31, 91, 58, 0.25);
+}
+.p-hint-head,
+.p-label {
+  color: var(--indigo-dark);
+}
+
+/* ===== 成果画面のゴールカードをアンバーの光に ===== */
+.result-hero {
+  border-color: rgba(224, 163, 58, 0.45);
+}
+
+/* ===== ずかんの装飾tintを落ち着いた葉色へ ===== */
+.zk-screen {
+  --zk-paper: #F6F0E0;
+  --zk-ink: #22301F;
+  --zk-ink-strong: #102417;
+  --zk-muted: #5B6452;
+  --zk-outline: #A8A28F;
+  --zk-line: #CFC6B2;
+  --zk-surface-low: #EFE8D6;
+  --zk-surface: #E6DCC6;
+  --zk-indigo: #1F5B3A;
+  --zk-indigo-tint: #DCE7CF;
+  --zk-indigo-container: #CFE0C8;
+}
+
+/* ===== 発見画面のトークン ===== */
+.st-discovery {
+  --d-paper: #F6F0E0;
+  --d-paper-2: #EFE8D6;
+  --d-paper-3: #E6DCC6;
+  --d-ink: #22301F;
+  --d-ink-2: #102417;
+  --d-muted: #5B6452;
+  --d-muted-2: #A8A28F;
+  --d-indigo: #1F5B3A;
+  --d-indigo-dark: #173F28;
+  --d-indigo-tint: #DCE7CF;
+  --d-indigo-container: #CFE0C8;
+  --d-line: #CFC6B2;
+}
+
+/* ===== スマホの小さい画面でもブランド名がはみ出さない ===== */
+@media (max-width: 360px) {
+  .st-brand-name { font-size: 0.95rem; }
+  .st-brand-mark { width: 30px; height: 30px; }
+  .st-chest { width: 30px; height: 30px; }
+}

@@ -1,8 +1,8 @@
 /* ============================================================
    発見（#/kanji/<漢字>）— Stitch準拠
-   生成り紙 ＋ 墨 ＋ 藍 #2E5EAA。朱 #E4572E はお祝いのみ
-   （この画面では使わない）。緑 #2E7D32 / アンバー #F59E0B は
-   装飾tintにも使わない。角丸 16/24/9999、余白重視・タイポ主導。
+   生成り紙 ＋ 墨 ＋ ジャングルグリーン #1F5B3A。朱 #E4572E はお祝いのみ
+   （この画面では使わない）。葉の緑 #2E7D4F / アンバー #E0A33A は
+   装飾tintに使う。角丸 16/24/9999、余白重視・タイポ主導。
    index.html は全画面で共有するため、読み込みはグローバル。
    ここでは全ルール（トークン含む）を .st-discovery 配下に
    スコープし、他画面（Home の .st-card / .st-corner 等）に
@@ -11,18 +11,18 @@
 
 .st-discovery {
   /* トークン（この画面内のみ） */
-  --d-paper: #FFF8EC;
-  --d-paper-2: #F7F0E4;
-  --d-paper-3: #EFE8DC;
-  --d-ink: #2B2B2B;
-  --d-ink-2: #001A40;
-  --d-muted: #625E55;
-  --d-muted-2: #959086;
-  --d-indigo: #2E5EAA;
-  --d-indigo-dark: #1E3F70;
-  --d-indigo-tint: #EDF0FF;
-  --d-indigo-container: #D7E2FF;
-  --d-line: #E0D6C4;
+  --d-paper: #F6F0E0;
+  --d-paper-2: #EFE8D6;
+  --d-paper-3: #E6DCC6;
+  --d-ink: #22301F;
+  --d-ink-2: #102417;
+  --d-muted: #5B6452;
+  --d-muted-2: #A8A28F;
+  --d-indigo: #1F5B3A;
+  --d-indigo-dark: #173F28;
+  --d-indigo-tint: #DCE7CF;
+  --d-indigo-container: #CFE0C8;
+  --d-line: #CFC6B2;
   --d-radius: 16px;
   --d-radius-lg: 24px;
   --d-font-kanji: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
@@ -40,7 +40,7 @@
   background: #FFFFFF;
   border: 2px solid var(--d-line);
   border-radius: var(--d-radius-lg);
-  box-shadow: 0 2px 10px rgba(0, 26, 64, 0.05);
+  box-shadow: 0 2px 10px rgba(31, 91, 58, 0.05);
 }
 .st-discovery .st-card-title {
   margin: 0 0 8px;
@@ -307,7 +307,7 @@
   font-size: 0.85rem;
   line-height: 1.6;
   color: var(--d-ink);
-  box-shadow: 0 2px 8px rgba(0, 26, 64, 0.06);
+  box-shadow: 0 2px 8px rgba(31, 91, 58, 0.06);
 }
 .st-discovery .st-creature {
   flex: 0 0 auto;

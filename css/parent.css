@@ -4,7 +4,7 @@
   margin: 0 auto;
   padding: 20px 20px 48px;
   font-family: "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
-  color: #2B2B2B;
+  color: #22301F;
   line-height: 1.6;
 }
 
@@ -15,15 +15,15 @@
   gap: 10px;
   margin: 0 0 16px;
   padding: 20px;
-  background: #EDF0FF;
-  border: 2px solid rgba(46, 94, 170, 0.25);
+  background: #DCE7CF;
+  border: 2px solid rgba(31, 91, 58, 0.25);
   border-radius: 16px;
 }
 .p-hint-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #1E3F70;
+  color: #173F28;
 }
 .p-hint-icon { font-size: 24px; }
 .p-label {
@@ -31,7 +31,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #1E3F70;
+  color: #173F28;
   line-height: 1.4;
 }
 .p-quote {
@@ -39,12 +39,12 @@
   font-size: clamp(1rem, 3.8vw, 1.15rem);
   font-weight: 700;
   line-height: 1.7;
-  color: #2B2B2B;
+  color: #22301F;
 }
 .p-meta {
   margin: 0;
   font-size: 0.8rem;
-  color: #625E55;
+  color: #5B6452;
 }
 
 /* きょう 出会った 漢字 / あつめた 漢字 */
@@ -63,7 +63,7 @@
   gap: 12px;
   padding: 20px;
   background: #FFFFFF;
-  border: 2px solid #E0D6C4;
+  border: 2px solid #CFC6B2;
   border-radius: 16px;
 }
 .p-card-head {
@@ -76,8 +76,8 @@
   flex: 0 0 auto;
   padding: 4px 12px;
   border-radius: 9999px;
-  background: #EDF0FF;
-  color: #1E3F70;
+  background: #DCE7CF;
+  color: #173F28;
   font-size: 0.9rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -96,8 +96,8 @@
   align-items: baseline;
   gap: 4px;
   padding: 6px 10px;
-  background: #F7F0E4;
-  border: 1px solid #E0D6C4;
+  background: #EFE8D6;
+  border: 1px solid #CFC6B2;
   border-radius: 12px;
 }
 .p-char-kanji {
@@ -105,10 +105,10 @@
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
-  color: #2B2B2B;
+  color: #22301F;
 }
-.p-reading { font-size: 0.72rem; color: #625E55; }
-.p-note { margin: 0; font-size: 0.8rem; color: #625E55; }
+.p-reading { font-size: 0.72rem; color: #5B6452; }
+.p-note { margin: 0; font-size: 0.8rem; color: #5B6452; }
 .p-link {
   display: inline-flex;
   align-items: center;
@@ -118,14 +118,14 @@
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: #2E5EAA;
+  color: #1F5B3A;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
 }
 .p-link .material-symbols-outlined { font-size: 18px; }
-.p-link:active { background: #EDF0FF; }
+.p-link:active { background: #DCE7CF; }
 
 /* きろく（書き取りで できた 字の きょうか） */
 .p-kiroku { margin: 0 0 16px; }
@@ -140,7 +140,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 800;
-  color: #2B2B2B;
+  color: #22301F;
   line-height: 1.35;
 }
 .p-samples {
@@ -156,7 +156,7 @@
   margin: 0;
   padding: 12px 8px 10px;
   background: #FFFFFF;
-  border: 1px solid #E0D6C4;
+  border: 1px solid #CFC6B2;
   border-radius: 12px;
 }
 .p-sample-art {
@@ -172,9 +172,9 @@
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
-  color: #2B2B2B;
+  color: #22301F;
 }
-.p-sample-reading { font-size: 0.72rem; color: #625E55; }
+.p-sample-reading { font-size: 0.72rem; color: #5B6452; }
 
 .p-empty {
   display: flex;
@@ -183,18 +183,18 @@
   gap: 8px;
   padding: 24px 20px;
   background: #FFFFFF;
-  border: 2px dashed #E0D6C4;
+  border: 2px dashed #CFC6B2;
   border-radius: 16px;
   text-align: center;
 }
-.p-empty p { margin: 0; font-size: 0.9rem; color: #625E55; }
+.p-empty p { margin: 0; font-size: 0.9rem; color: #5B6452; }
 
 /* あそびかたの ポイント（緑のtint＝見守りのおだやかな表示） */
 .p-points {
   margin: 0 0 16px;
   padding: 20px;
-  background: #E8F5E9;
-  border: 1px solid #C8E2C9;
+  background: #DCE7CF;
+  border: 1px solid #CFE0C8;
   border-radius: 16px;
 }
 .p-points-head {
@@ -202,7 +202,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
-  color: #2E7D32;
+  color: #2E7D4F;
 }
 .p-points-icon { font-size: 22px; }
 .p-points-list {
@@ -215,7 +215,7 @@
 .p-points-list li {
   font-size: 0.85rem;
   line-height: 1.7;
-  color: #2B2B2B;
+  color: #22301F;
 }
 
 /* 導線 */
@@ -230,7 +230,7 @@
 /* フォーカス可視化 */
 .p-link:focus-visible,
 .p-foot .btn:focus-visible {
-  outline: 3px solid #2E5EAA;
+  outline: 3px solid #1F5B3A;
   outline-offset: 2px;
 }
 

@@ -199,11 +199,24 @@
     '</div>';
   }
 
+  // テーマ内の未習得（まだ書き取りしていない）字からランダムに1つ選ぶ。
+  // 全部習得済みなら、そのテーマの字から再抽選する（行き止まりにしない）。
+  function pickThemeChar(chars, collectedSet) {
+    var known = typeof window.kanjiByChar === "function"
+      ? chars.filter(function (c) { return !!window.kanjiByChar(c); })
+      : chars;
+    var pool = known.length ? known : chars;
+    var uncollected = pool.filter(function (c) { return !collectedSet.has(c); });
+    var chosen = uncollected.length ? uncollected : pool;
+    return chosen[Math.floor(Math.random() * chosen.length)];
+  }
+
   // ---- 画面 ----
   function renderHome() {
     var found = Store.foundToday();
     var count = found.length;
-    var collected = Store.collected().size;
+    var collectedSet = Store.collected();
+    var collected = collectedSet.size;
     var quest = Store.questProgress();
 
     var circlesHTML = "";
@@ -216,15 +229,16 @@
     }
 
     var themes = [
-      { name: "やまの かんじ", chars: ["山", "岩", "石", "土"], icon: "mountain", href: "#/kanji/" + encodeURIComponent("山"), tint: "#EDF0FF" },
-      { name: "みずの かんじ", chars: ["川", "雨", "海", "池"], icon: "river", href: "#/kanji/" + encodeURIComponent("川"), tint: "#FFEEDE" },
-      { name: "そらの かんじ", chars: ["日", "月", "星", "空", "雲", "電", "気"], icon: "sun", href: "#/kanji/" + encodeURIComponent("日"), tint: "#FFEEDE" },
-      { name: "しぜんの かんじ", chars: ["森", "魚", "木", "林", "花", "鳥", "犬", "虫", "馬"], icon: "forest", href: "#/kanji/" + encodeURIComponent("森"), tint: "#E8F5E9" },
-      { name: "ほかの かんじ", chars: ["火", "門", "紙", "丸", "赤", "白", "青", "黒", "中", "上", "下"], icon: "star", href: "#/kanji/" + encodeURIComponent("火"), tint: "#F7F0E4" }
+      { name: "やまの かんじ", chars: ["山", "岩", "石", "土"], icon: "mountain", tint: "#DCE7CF" },
+      { name: "みずの かんじ", chars: ["川", "雨", "海", "池"], icon: "river", tint: "#F6E3C4" },
+      { name: "そらの かんじ", chars: ["日", "月", "星", "空", "雲", "電", "気"], icon: "sun", tint: "#F3E7C9" },
+      { name: "しぜんの かんじ", chars: ["森", "魚", "木", "林", "花", "鳥", "犬", "虫", "馬"], icon: "forest", tint: "#CFE0C8" },
+      { name: "ほかの かんじ", chars: ["火", "門", "紙", "丸", "赤", "白", "青", "黒", "中", "上", "下"], icon: "star", tint: "#EFE8D6" }
     ];
     var themesHTML = themes.map(function (t) {
+      var ch = pickThemeChar(t.chars, collectedSet);
       var charsHTML = t.chars.map(function (c) { return '<span class="theme-kanji">' + c + '</span>'; }).join("");
-      return '<a class="theme-card" href="' + t.href + '">' +
+      return '<a class="theme-card" href="#/kanji/' + encodeURIComponent(ch) + '">' +
         '<div class="theme-art" style="background:' + t.tint + '">' + pictureSVG(t.icon) + '</div>' +
         '<div class="theme-body">' +
           '<span class="theme-name">' + t.name + '</span>' +
@@ -234,7 +248,7 @@
       '</a>';
     }).join("");
 
-    var collectedArr = Array.from(Store.collected());
+    var collectedArr = Array.from(collectedSet);
     var tilesHTML = "";
     for (var ti = 0; ti < 4; ti++) {
       var c = collectedArr[ti];
@@ -248,12 +262,31 @@
 
     app.innerHTML = '<div class="stitch-home">' +
       '<header class="st-header">' +
-        '<div class="st-header-text">' +
-          '<p class="st-greet">おはよう！</p>' +
-          '<h1 class="st-title">きょうの たんけん</h1>' +
+        '<div class="st-brand">' +
+          '<svg class="st-brand-mark" viewBox="0 0 40 40" aria-hidden="true">' +
+            '<path d="M20 3C12 11 7 18 7 24.5A13 13 0 0 0 33 24.5C33 18 28 11 20 3Z" fill="#1F5B3A"/>' +
+            '<path d="M20 8C20 8 20 17 20 26" stroke="#DCE7CF" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="29" cy="11" r="3.2" fill="#F2C14E"/>' +
+          '</svg>' +
+          '<span class="st-brand-name">漢字探検隊！</span>' +
         '</div>' +
         '<a class="st-icon-btn" href="#/parent" aria-label="おうちのかたへ"><span class="material-symbols-outlined">settings</span></a>' +
       '</header>' +
+
+      '<div class="st-hero">' +
+        '<p class="st-greet">おはよう！</p>' +
+        '<h1 class="st-title">' +
+          '<svg class="st-chest" viewBox="0 0 32 32" aria-hidden="true">' +
+            '<path d="M6 13h20v10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V13Z" fill="#B7793F"/>' +
+            '<path d="M5 13h22v4H5z" fill="#8F5A2B"/>' +
+            '<rect x="14" y="12" width="4" height="14" rx="1" fill="#F2C14E"/>' +
+            '<path d="M9 13h14" stroke="#6B4423" stroke-width="1.5"/>' +
+            '<circle cx="16" cy="19.5" r="1.6" fill="#6B4423"/>' +
+          '</svg>' +
+          '<span>今日の探検</span>' +
+        '</h1>' +
+        '<p class="st-concept">かんじを たんけんして、はっけんしよう。</p>' +
+      '</div>' +
 
       '<section class="st-card st-goal">' +
         '<div class="st-goal-head">' +
@@ -303,12 +336,12 @@
       '</a>' +
 
       '<div class="st-corner">' +
-        '<div class="st-bubble">きょうも たのしく みつけよう！</div>' +
+        '<div class="st-bubble">きょうも ジャングルで はっけんしよう！</div>' +
         '<svg class="st-creature" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4C22 4 36 18 36 27C36 34.7 29.7 40 22 40C14.3 40 8 34.7 8 27C8 18 22 4 22 4Z" fill="#2B2B2B"/><circle cx="17.5" cy="26" r="2" fill="#FFF8EC"/><circle cx="26.5" cy="26" r="2" fill="#FFF8EC"/><path d="M19 31C20.5 32.5 23.5 32.5 25 31" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round"/></svg>' +
       '</div>' +
     '</div>';
 
-    topbarTitle.textContent = "きょうの たんけん";
+    topbarTitle.textContent = "漢字探検隊！";
     backBtn.hidden = true;
     setActiveTab(null);
   }
