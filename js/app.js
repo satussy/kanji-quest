@@ -156,6 +156,15 @@
       case "down":
         s += '<path d="M32 50 L48 28 L38 28 L38 12 L26 12 L26 28 L16 28 Z" fill="#FFEEDE" stroke="#E4572E" stroke-width="2" stroke-linejoin="round"/>';
         break;
+      case "heart":
+        s += '<path d="M32 52C12 40 8 28 16 20C22 14 30 18 32 24C34 18 42 14 48 20C56 28 52 40 32 52Z" fill="#E4572E" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>';
+        break;
+      case "scale":
+        s += '<line x1="32" y1="10" x2="32" y2="52" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>';
+        s += '<line x1="14" y1="24" x2="50" y2="24" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>';
+        s += '<path d="M10 34 L18 34 L16 46 L6 46 Z" fill="#D7E2FF" stroke="#2E5EAA" stroke-width="2" stroke-linejoin="round"/>';
+        s += '<path d="M46 34 L54 34 L52 46 L42 46 Z" fill="#D7E2FF" stroke="#2E5EAA" stroke-width="2" stroke-linejoin="round"/>';
+        break;
       default:
         s += '<circle cx="32" cy="32" r="20" fill="#EFE8DC" stroke="#2B2B2B" stroke-width="2"/>';
     }
