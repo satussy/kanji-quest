@@ -20,7 +20,7 @@
   padding: 6px 14px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
 }
 .quiz-speak:active { transform: scale(0.98); }
-.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
 .quiz-option {
   padding: 20px 18px; border-radius: 18px; border: 2px solid var(--line);
   background: var(--paper-lowest, #fff); font-size: 1.8rem;
@@ -35,5 +35,5 @@
 .quiz-feedback.gentle { color: var(--muted, #5B6452); }
 .quiz-feedback .btn { margin-top: 10px; }
 @media (min-width: 640px) {
-  .quiz-options { grid-template-columns: repeat(3, 1fr); }
+  .quiz-options { grid-template-columns: repeat(2, 1fr); }
 }

@@ -199,7 +199,7 @@
       '<div class="celebrate" role="status">' +
         '<div class="big-glyph">' + k.char + '</div>' +
         '<div class="hale">はなまる！</div>' +
-        '<p class="sub">' + k.char + ' を コレクションに ちょうさん したよ。</p>' +
+        '<p class="sub">' + k.char + ' を コレクションに ついか したよ。</p>' +
       '</div>' +
       '<div class="write-actions">' +
         '<button class="btn btn-primary" data-action="next-kanji">つぎの かんじ</button>' +
@@ -648,7 +648,7 @@
   function newQuestion() {
     var chars = window.KANJI_DATA.map(function (k) { return k.char; });
     var answer = chars[Math.floor(Math.random() * chars.length)];
-    var distractors = shuffle(chars.filter(function (c) { return c !== answer; })).slice(0, 2);
+    var distractors = shuffle(chars.filter(function (c) { return c !== answer; })).slice(0, 3);
     quizState.char = answer;
     quizState.options = shuffle([answer].concat(distractors));
     var k = window.kanjiByChar(answer);
