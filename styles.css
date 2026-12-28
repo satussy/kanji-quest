@@ -318,6 +318,7 @@ body .tabbar { display: none; }
   font-weight: 800; font-size: 1.15rem; color: var(--ink-2);
   line-height: 1.3;
 }
+.app-title--home { color: inherit; text-decoration: none; }
 
 .st-card {
   background: #FFFFFF;

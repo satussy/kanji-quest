@@ -464,12 +464,13 @@
     }
     app.innerHTML = '<div class="screen">' +
       '<div class="app-head">' +
-        '<button class="app-back" data-action="back" aria-label="もどる">‹</button>' +
-        '<div class="app-title">かいてみよう</div>' +
+        '<a class="app-back" href="#/home" aria-label="トップページへ">‹</a>' +
+        '<a class="app-title app-title--home" href="#/home" aria-label="トップページへ">かいてみよう</a>' +
       '</div>' +
       '<div class="card st-card">' +
         '<div class="row-between"><strong>' + k.char + '（' + kunLabel(k) + '）を なぞってみよう</strong></div>' +
         '<p class="small muted">大きくかいて、できたら「できた！」で ゴール。（筆順の判定はまだしません）</p>' +
+        '<p class="write-meaning"><span class="write-meaning-label">いみ</span>' + k.meaning + '</p>' +
         '<div class="write-stage">' +
           '<div class="write-guide-wrap">' +
             '<canvas id="writeCanvas"></canvas>' +
@@ -1035,7 +1036,7 @@
     "中": "ほか", "上": "ほか", "下": "ほか"
   };
   var ZK_THEME_ORDER = ["すべて", "やま", "みず", "そら", "しぜん", "ほか"];
-  var zukanState = { query: "", theme: "すべて", page: 1 };
+  var zukanState = { query: "", theme: "すべて", page: 1, uncollected: false };
   var ZK_PAGE = 60;
 
   function zkMatches(k, q) {
@@ -1069,8 +1070,10 @@
     var pager = app.querySelector("#zk-pager");
     if (!grid || !pager) return;
     var q = zukanState.query.trim();
+    var collected = Store.collected();
     var filtered = window.KANJI_DATA.filter(function (k) {
       var theme = ZK_THEME_FOR[k.char] || "ほか";
+      if (zukanState.uncollected && collected.has(k.char)) return false;
       return (zukanState.theme === "すべて" || theme === zukanState.theme) && zkMatches(k, q);
     });
     var total = filtered.length;
@@ -1079,10 +1082,9 @@
     if (zukanState.page < 1) zukanState.page = 1;
     var start = (zukanState.page - 1) * ZK_PAGE;
     var pageItems = filtered.slice(start, start + ZK_PAGE);
-    var collected = Store.collected();
     grid.innerHTML = pageItems.map(function (k) {
       return zkItemHTML(k, collected.has(k.char));
-    }).join("") || '<p class="zk-empty-hint">ヒットなし。かんじ・よみ・いみで さがしてみて。</p>';
+    }).join("") || '<p class="zk-empty-hint">' + (zukanState.uncollected ? "まだ やっていない かんじは ないよ。" : "ヒットなし。かんじ・よみ・いみで さがしてみて。") + "</p>";
 
     var collectedTotal = window.KANJI_DATA.filter(function (k) { return collected.has(k.char); }).length;
     pager.innerHTML =
@@ -1117,6 +1119,9 @@
         '<section class="zk-filters" aria-label="かんじを さがす／テーマ">' +
           '<input id="zk-search" class="zk-search" type="search" placeholder="かんじ・よみ・いみで さがす" aria-label="search" />' +
           '<div class="zk-pill-row" role="group" aria-label="テーマ">' + pillsHTML + "</div>" +
+          '<div class="zk-filter-row">' +
+            '<button type="button" class="zk-pill" data-zk-uncollected="true" aria-pressed="' + (zukanState.uncollected ? "true" : "false") + '">' + (zukanState.uncollected ? "すべて" : "まだやっていない") + "</button>" +
+          "</div>" +
         "</section>" +
 
         '<section class="zk-grid" id="zk-grid" aria-label="かんじの ずかん"></section>' +
@@ -1135,13 +1140,21 @@
       zukanState.page = 1;
       renderZukanList();
     });
-    app.querySelectorAll(".zk-pill").forEach(function (pill) {
+    app.querySelectorAll(".zk-pill[data-zk-theme]").forEach(function (pill) {
       pill.addEventListener("click", function () {
         zukanState.theme = pill.getAttribute("data-zk-theme");
         zukanState.page = 1;
         app.querySelectorAll(".zk-pill").forEach(function (p) { p.setAttribute("aria-pressed", p === pill ? "true" : "false"); });
         renderZukanList();
       });
+    });
+    var uncollectedBtn = app.querySelector("[data-zk-uncollected]");
+    if (uncollectedBtn) uncollectedBtn.addEventListener("click", function () {
+      zukanState.uncollected = !zukanState.uncollected;
+      zukanState.page = 1;
+      uncollectedBtn.setAttribute("aria-pressed", zukanState.uncollected ? "true" : "false");
+      uncollectedBtn.textContent = zukanState.uncollected ? "すべて" : "まだやっていない";
+      renderZukanList();
     });
 
     renderZukanList();

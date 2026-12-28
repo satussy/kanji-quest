@@ -71,6 +71,13 @@
   outline-offset: 2px;
 }
 
+.zk-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 /* ---- 10字のコレクショングリッド ---- */
 .zk-grid {
   display: grid;

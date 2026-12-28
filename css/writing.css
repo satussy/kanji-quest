@@ -16,6 +16,8 @@
 .write-collection .st-collection-link { font-weight: 700; font-size: 0.9rem; color: var(--indigo); text-decoration: none; }
 .write-collection .st-collection-link .material-symbols-outlined { font-size: 20px; }
 .write-collected { color: var(--muted); font-size: 0.85rem; }
+.write-meaning { margin: 10px 0 0; color: var(--ink-2); font-size: 0.98rem; line-height: 1.5; }
+.write-meaning-label { display: inline-block; min-width: 2.4em; color: var(--muted); font-weight: 700; }
 @media (min-width: 640px) {
   .write-guide-wrap { max-width: 420px; }
 }
