@@ -317,8 +317,7 @@
             var href = done ? "#/kanji/" + encodeURIComponent(c) : "#/write/" + encodeURIComponent(c);
             return '<a class="quest-item' + (done ? " is-done" : "") + '" href="' + href + '">' +
               '<span class="qi-kanji">' + c + '</span>' +
-              '<span class="qi-state">' + (done ? "できた" : "かいて ゴール") + '</span>' +
-              (done ? '<span class="material-symbols-outlined qi-check">check</span>' : '') +
+              (done ? '<span class="qi-state">できた</span><span class="material-symbols-outlined qi-check">check</span>' : '') +
             '</a>';
           }).join("") +
         '</div>' +
