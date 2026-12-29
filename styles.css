@@ -516,13 +516,6 @@ body .tabbar { display: none; }
   color: #4A1E0C;
   font-family: var(--font-ui);
 }
-.st-special-kanji {
-  margin: 4px 0 0;
-  font-family: var(--font-kanji);
-  font-size: 1.5rem;
-  color: #4A1E0C;
-}
-.st-special-kanji rt { font-size: 0.6em; }
 .st-special-arrow { background: #FFFFFF; border-color: #E0C9A8; }
 
 .st-collection { text-decoration: none; color: var(--ink); }

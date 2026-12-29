@@ -279,8 +279,6 @@
     }
 
     var specialChar = pickLevel4PlusChar();
-    var specialK = specialChar ? window.kanjiByChar(specialChar) : null;
-    var specialReading = specialK ? kunLabel(specialK) : "";
 
     app.innerHTML = '<div class="stitch-home">' +
       '<header class="st-header">' +
@@ -344,7 +342,6 @@
         '<div class="st-special-text">' +
           '<span class="st-special-label">とくべつ たんけん ・ 4級以上</span>' +
           '<h3 class="st-special-title">むずかしい かんじに ちょうせん</h3>' +
-          '<p class="st-special-kanji">' + (specialK ? '<ruby>' + specialChar + '<rt>' + specialReading + '</rt></ruby>' : '') + '</p>' +
         '</div>' +
         '<span class="st-icon-btn st-special-arrow"><span class="material-symbols-outlined">arrow_forward</span></span>' +
       '</a>' +
@@ -1166,7 +1163,7 @@
       zukanState.uncollected = !zukanState.uncollected;
       zukanState.page = 1;
       uncollectedBtn.setAttribute("aria-pressed", zukanState.uncollected ? "true" : "false");
-      uncollectedBtn.textContent = zukanState.uncollected ? "すべて" : "まだやっていない";
+      uncollectedBtn.setAttribute("aria-label", zukanState.uncollected ? "まだやっていないだけを表示（現在はすべて表示）" : "まだやっていないだけを表示");
       renderZukanList();
     });
 
