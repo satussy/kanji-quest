@@ -1,4 +1,4 @@
-const CACHE = 'kanji-quest-pwa-v3';
+const CACHE = 'kanji-quest-pwa-v4';
 
 const APP_SHELL = [
   './',
@@ -13,6 +13,7 @@ const APP_SHELL = [
   './css/zukan.css',
   './css/jungle.css',
   './js/data.js',
+  './js/kanji-level-4.js',
   './js/store.js',
   './js/app.js',
   './js/enrich-4-6.js',

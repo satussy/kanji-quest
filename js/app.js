@@ -220,6 +220,15 @@
     return chosen[Math.floor(Math.random() * chosen.length)];
   }
 
+  // 4級以上（6年漢字 + 中学漢字）からランダム1つ。データに無い字は除外。
+  function pickLevel4PlusChar() {
+    var pool = (window.KANJI_LEVEL_4_PLUS || []).filter(function (c) {
+      return typeof window.kanjiByChar === "function" && !!window.kanjiByChar(c);
+    });
+    if (!pool.length) return "";
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   // ---- 画面 ----
   function renderHome() {
     var found = Store.foundToday();
@@ -268,6 +277,10 @@
         tilesHTML += '<div class="collection-tile empty"><span class="ct-kanji">?</span></div>';
       }
     }
+
+    var specialChar = pickLevel4PlusChar();
+    var specialK = specialChar ? window.kanjiByChar(specialChar) : null;
+    var specialReading = specialK ? kunLabel(specialK) : "";
 
     app.innerHTML = '<div class="stitch-home">' +
       '<header class="st-header">' +
@@ -326,11 +339,12 @@
 
       '<section class="st-themes">' + themesHTML + '</section>' +
 
-      '<a class="st-card st-special" href="#/write/' + encodeURIComponent("森") + '">' +
+      '<a class="st-card st-special" href="' +
+        (specialChar ? "#/write/" + encodeURIComponent(specialChar) : "#/home") + '">' +
         '<div class="st-special-text">' +
-          '<span class="st-special-label">とくべつ たんけん</span>' +
+          '<span class="st-special-label">とくべつ たんけん ・ 4級以上</span>' +
           '<h3 class="st-special-title">むずかしい かんじに ちょうせん</h3>' +
-          '<p class="st-special-kanji"><ruby>森<rt>もり</rt></ruby> ・ <ruby>岩<rt>いわ</rt></ruby></p>' +
+          '<p class="st-special-kanji">' + (specialK ? '<ruby>' + specialChar + '<rt>' + specialReading + '</rt></ruby>' : '') + '</p>' +
         '</div>' +
         '<span class="st-icon-btn st-special-arrow"><span class="material-symbols-outlined">arrow_forward</span></span>' +
       '</a>' +
