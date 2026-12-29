@@ -8,16 +8,19 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const OVERLAY_PATH = path.join(ROOT, 'js/enrich-rest.js');
 const APP_PATH = path.join(ROOT, 'js/app.js');
+const INDEX_PATH = path.join(ROOT, 'index.html');
+const SW_PATH = path.join(ROOT, 'sw.js');
 
 // ——— helpers ———
 
 function loadOverlay() {
   const text = fs.readFileSync(OVERLAY_PATH, 'utf-8');
-  const m = text.match(/window\.KANJI_ENRICH_REST = (\{.*?\});\s*$/s);
+  const m = text.match(/window\.KANJI_ENRICH_REST = (\{.*?\});\s*(?:\/\/[^\n]*)?\s*$/s);
   if (!m) throw new Error('KANJI_ENRICH_REST not found in enrich-rest.js');
   return JSON.parse(m[1]);
 }
@@ -58,11 +61,12 @@ try {
     /thumb\s*\|/i,
     /<[A-Za-z][^>]*>/,
     /\bcategory\b/i,
-    /^={2,}/m
+    /^={2,}/m,
+    new RegExp('\\[https?://')
   ];
   for (var i = 0; i < badRE.length; i++) {
     var re = badRE[i];
-    var label = ['wiki link', 'template', 'image/thumb', 'HTML tag', 'category', 'heading'][i];
+    var label = ['wiki link', 'template', 'image/thumb', 'HTML tag', 'category', 'heading', 'single-bracket URL'][i];
     var hits = Object.entries(overlay).filter(function(d) { return re.test(d[1].meaning); }).map(function(d) { return d[0]; });
     assert(hits.length === 0, 'no ' + label + ' in overlay meanings', hits.length ? hits.slice(0, 5) : '');
   }
@@ -84,6 +88,7 @@ try {
     var meaning = overlay[ch] ? overlay[ch].meaning : '';
     assert(meaning.includes(needle), ch + ' meaning contains ' + needle, meaning.slice(0, 120));
   }
+  assert(overlay['彙'] && overlay['彙'].meaning.indexOf('http') < 0, '彙 has no http URL');
 
   // --- app.js checks ---
   var appText = readFile(APP_PATH);
@@ -92,12 +97,30 @@ try {
   assert(appText.indexOf('quizState.word') >= 0, 'quizState.word exists');
   assert(appText.indexOf('まだやっていない') >= 0, 'zukan label is まだやっていない');
   assert(appText.indexOf('? "すべて" : "まだやっていない"') < 0, 'zukan label no longer swaps to すべて');
+  assert(!/\(\s*zukanState\.uncollected\s*\?\s*["']すべて["']\s*:\s*["']まだやっていない["']\s*\)/.test(appText), 'zukan old conditional absent with flexible whitespace');
   assert(appText.indexOf('表示中') >= 0 && appText.indexOf('クリックですべて表示') >= 0, 'zukan aria-label has 表示中');
 
-  // --- sw.js check ---
-  var swText = readFile(path.join(ROOT, 'sw.js'));
+  // --- index/sw checks ---
+  var indexText = readFile(INDEX_PATH);
+  assert(indexText !== null, 'index.html exists');
+  assert(indexText.indexOf('src="js/enrich-rest.js"') >= 0, 'index loads js/enrich-rest.js');
+  assert(indexText.indexOf('KANJI_ENRICH_REST') >= 0 && indexText.indexOf('window.KANJI_DATA.forEach') >= 0, 'index merges overlay into KANJI_DATA');
+
+  var swText = readFile(SW_PATH);
   assert(swText !== null, 'sw.js exists');
-  assert(swText.indexOf("'kanji-quest-pwa-v5'") >= 0, 'PWA cache bumped to v5');
+  assert(swText.indexOf("'kanji-quest-pwa-v6'") >= 0, 'PWA cache bumped to v6');
+  assert(swText.indexOf("'./js/enrich-rest.js'") >= 0, 'sw precaches enrich-rest.js');
+
+  // --- syntax and lock checks ---
+  assert(fs.existsSync(path.join(ROOT, 'package-lock.json')), 'package-lock.json exists');
+  [APP_PATH, SW_PATH, OVERLAY_PATH].forEach(function(p) {
+    try {
+      execFileSync('node', ['--check', p], { stdio: 'pipe' });
+      assert(true, 'syntax OK: ' + path.basename(p));
+    } catch (e) {
+      assert(false, 'syntax OK: ' + path.basename(p), e.stderr);
+    }
+  });
 
   console.log('🧪 results: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed > 0 ? 1 : 0);

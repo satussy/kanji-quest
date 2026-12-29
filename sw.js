@@ -1,4 +1,4 @@
-const CACHE = 'kanji-quest-pwa-v5';
+const CACHE = 'kanji-quest-pwa-v6';
 
 const APP_SHELL = [
   './',

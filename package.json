@@ -5,7 +5,11 @@
   "main": "index.html",
   "scripts": {
     "test": "node test/run-tests.js",
+    "test:e2e": "node test/e2e/smoke.mjs",
     "lint": "echo 'No linter configured'"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
   },
   "author": "satussy",
   "license": "MIT"
