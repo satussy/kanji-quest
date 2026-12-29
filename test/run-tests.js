@@ -86,9 +86,26 @@ try {
   for (var ch in expected) {
     var needle = expected[ch];
     var meaning = overlay[ch] ? overlay[ch].meaning : '';
-    assert(meaning.includes(needle), ch + ' meaning contains ' + needle, meaning.slice(0, 120));
+    assert(meaning.indexOf(needle) >= 0, ch + ' meaning contains ' + needle, meaning.slice(0, 120));
   }
   assert(overlay['彙'] && overlay['彙'].meaning.indexOf('http') < 0, '彙 has no http URL');
+
+  // Additional enrichment spot checks and the intentional placeholder policy.
+  var spotChecks = [
+    ['一', '個数'],
+    ['年', '歳'],
+    ['十', '多数'],
+    ['本', '草本'],
+    ['出', 'て で'],
+    ['見', '考え方']
+  ];
+  for (var s = 0; s < spotChecks.length; s++) {
+    var scCh = spotChecks[s][0];
+    var scNeedle = spotChecks[s][1];
+    var scMeaning = overlay[scCh] ? overlay[scCh].meaning : '';
+    assert(scMeaning.indexOf(scNeedle) >= 0, scCh + ' meaning contains ' + scNeedle, scMeaning.slice(0, 120));
+  }
+  assert(overlay['況'] && overlay['況'].meaning === '日本語の説明は準備中', '況 is an intentional placeholder');
 
   // --- app.js checks ---
   var appText = readFile(APP_PATH);
@@ -108,8 +125,19 @@ try {
 
   var swText = readFile(SW_PATH);
   assert(swText !== null, 'sw.js exists');
-  assert(swText.indexOf("'kanji-quest-pwa-v6'") >= 0, 'PWA cache bumped to v6');
+  assert(swText.indexOf("'kanji-quest-pwa-v7'") >= 0, 'PWA cache bumped to v7');
   assert(swText.indexOf("'./js/enrich-rest.js'") >= 0, 'sw precaches enrich-rest.js');
+
+  // --- CI/package wiring ---
+  var pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
+  assert(pkg.scripts && pkg.scripts.test === 'node test/run-tests.js', 'package test script');
+  assert(pkg.scripts && pkg.scripts['test:e2e'] === 'node test/e2e/smoke.mjs', 'package e2e script');
+  assert(pkg.devDependencies && pkg.devDependencies.playwright, 'playwright devDependency');
+  var ciText = readFile(path.join(ROOT, '.github/workflows/ci.yml'));
+  assert(ciText !== null, 'ci.yml exists');
+  ['npm ci', 'npm test', 'playwright install', 'npm run test:e2e', 'node --check', 'kanji-quest-pwa-v7'].forEach(function (token) {
+    assert(ciText.indexOf(token) >= 0, 'CI contains ' + token);
+  });
 
   // --- syntax and lock checks ---
   assert(fs.existsSync(path.join(ROOT, 'package-lock.json')), 'package-lock.json exists');

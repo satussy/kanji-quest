@@ -59,6 +59,18 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+async function quizQuestionInfo(page) {
+  return page.evaluate(function () {
+    var displayed = document.querySelector('.quiz-reading').textContent.trim();
+    var options = Array.from(document.querySelectorAll('.quiz-options button[data-char]'))
+      .map(function (b) { return b.dataset.char; });
+    var matches = options.filter(function (ch) {
+      return window.__kanjiQuizTest.readingFor(ch) === displayed;
+    });
+    return { reading: displayed, options: options, matches: matches };
+  });
+}
+
 async function main() {
   const server = await startServer();
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -67,6 +79,15 @@ async function main() {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
+
+  // Deterministic quiz/home selection for this smoke test. Production still uses Math.random.
+  await page.addInitScript(() => {
+    let seed = 0x9e3779b9;
+    Math.random = function () {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  });
 
   try {
     // --- home + data/overlay merge ---
@@ -102,12 +123,35 @@ async function main() {
     assert((await page.locator('#zk-grid > *').count()) > 0, 'zukan grid has entries after reset');
     console.log('PASS | zukan label/filter/aria');
 
+    // Seeded collected chars: the "uncollected" filter must exclude them, and reset must return all.
+    await page.evaluate(() => localStorage.setItem('kq_collected_v1', JSON.stringify(['一', '人'])));
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#zk-grid .zk-item');
+    const uncollectedBtn = page.locator('[data-zk-uncollected]');
+    const hasChar = (ch) => page.evaluate((c) => Array.from(document.querySelectorAll('.zk-item')).some((el) =>
+      (el.getAttribute('aria-label') || '').indexOf(c + '（') === 0
+    ), ch);
+    assert(await hasChar('一') && await hasChar('人'), 'seeded collected chars are visible in the all view before filtering');
+    await uncollectedBtn.click();
+    assert((await hasChar('一')) === false, 'collected 一 is excluded from the uncollected view');
+    assert((await hasChar('人')) === false, 'collected 人 is excluded from the uncollected view');
+    assert((await page.locator('#zk-grid .zk-item.is-collected').count()) === 0, 'no collected items in uncollected view');
+    const pagerText = await page.locator('#zk-pager').innerText();
+    assert(pagerText.indexOf('2134 ひょうじ') >= 0, 'uncollected total is 2134, got ' + pagerText);
+    assert(pagerText.indexOf('2 / 2136 かいた') >= 0, 'collected count is 2/2136, got ' + pagerText);
+    await uncollectedBtn.click();
+    const pagerTextReset = await page.locator('#zk-pager').innerText();
+    assert(pagerTextReset.indexOf('2136 ひょうじ') >= 0, 'reset returns to 2136, got ' + pagerTextReset);
+    console.log('PASS | zukan collected seeding/filter exclusion');
+
     // --- 4+ special link ---
     await page.goto(base + '/#/home', { waitUntil: 'networkidle' });
     const href = await page.locator('.st-special').getAttribute('href');
     const char = decodeURIComponent(href.split('/').pop());
     const inLevel4 = await page.evaluate(function (c) { return window.KANJI_LEVEL_4_PLUS.includes(c); }, char);
     assert(inLevel4, 'special char is 4+/junior-high level: ' + char);
+    const specialText = await page.locator('.st-special').innerText();
+    assert(specialText.indexOf(char) < 0, 'special card does not display the target char: ' + char);
     await page.locator('.st-special').click();
     await page.waitForFunction(() => location.hash.indexOf('#/write/') === 0);
     await page.waitForFunction(function (c) { return document.body.innerText.indexOf(c) >= 0; }, char);
@@ -119,57 +163,9 @@ async function main() {
     for (let round = 0; round < 3; round++) {
       const options = page.locator('.quiz-options button[data-char]');
       assert((await options.count()) === 4, 'quiz shows 4 options');
-      const matches = await page.evaluate(function () {
-        function kreading(kk) {
-          if (!kk) return '';
-          var kun = (kk.kun || '').trim();
-          var on = (kk.on || '').trim();
-          if (kun && on) return kun + '（' + on + '）';
-          if (kun) return kun;
-          if (on) return on;
-          return '';
-        }
-        function compoundQuestion(kk) {
-          if (!kk) return null;
-          var kun = (kk.kun || '').trim().replace(/-+$/, '');
-          if (!kun) return null;
-          var candidates = [];
-          var seen = {};
-          (kk.compounds || []).forEach(function (c) {
-            if (!c || !c.word || !c.reading) return;
-            if (c.word.charAt(0) !== kk.char) return;
-            var reading2 = (c.reading || '').trim();
-            if (!reading2 || reading2 === kun) return;
-            if (reading2.indexOf(kun) !== 0) return;
-            var okurigana = reading2.slice(kun.length);
-            if (!okurigana || !/^[ぁ-ゖー]+$/.test(okurigana)) return;
-            if (seen[reading2]) return;
-            seen[reading2] = true;
-            candidates.push({ word: c.word, reading: reading2 });
-          });
-          if (!candidates.length) return null;
-          candidates.sort(function (a, b) {
-            if (a.reading.length !== b.reading.length) return a.reading.length - b.reading.length;
-            if (a.word.length !== b.word.length) return a.word.length - b.word.length;
-            var aTe = /[てで]$/.test(a.word);
-            var bTe = /[てで]$/.test(b.word);
-            if (aTe !== bTe) return aTe ? 1 : -1;
-            return 0;
-          });
-          return candidates[0];
-        }
-        const displayed = document.querySelector('.quiz-reading').textContent.trim();
-        return Array.from(document.querySelectorAll('.quiz-options button[data-char]'))
-          .map(function (b) { return b.dataset.char; })
-          .filter(function (ch) {
-            const k = window.kanjiByChar(ch);
-            const comp = compoundQuestion(k);
-            const r = comp ? comp.reading : (kreading(k) || k.char);
-            return r === displayed;
-          });
-      });
-      if (matches.length === 1) {
-        await page.locator('.quiz-options button[data-char="' + matches[0] + '"]').click();
+      const info = await quizQuestionInfo(page);
+      if (info.matches.length === 1) {
+        await page.locator('.quiz-options button[data-char="' + info.matches[0] + '"]').click();
         await page.waitForSelector('.quiz-feedback');
         const feedback = await page.locator('.quiz-feedback').innerText();
         assert(feedback.indexOf('せいかい！') >= 0, 'quiz correct answer accepted: ' + feedback.slice(0, 120));
@@ -183,6 +179,39 @@ async function main() {
       await page.waitForSelector('.quiz-question');
     }
     console.log('PASS | quiz render/answer/next (3 rounds)');
+
+    // Wrong answer and ambiguous homophones: exercise non-answer feedback, ambiguous reads, and next.
+    await page.goto(base + '/#/quiz', { waitUntil: 'networkidle' });
+    await page.waitForSelector('.quiz-question');
+    const wrongInfo = await quizQuestionInfo(page);
+    const wrongChar = wrongInfo.options.find((ch) => wrongInfo.matches.indexOf(ch) === -1);
+    assert(wrongChar, 'quiz has a wrong option');
+    await page.locator('.quiz-options button[data-char="' + wrongChar + '"]').click();
+    await page.waitForSelector('.quiz-feedback');
+    const wrongFeedback = await page.locator('.quiz-feedback').innerText();
+    assert(wrongFeedback.indexOf('ここを みてみよう') >= 0, 'wrong answer shows gentle feedback: ' + wrongFeedback.slice(0, 120));
+    const wrongClass = await page.locator('.quiz-options button[data-char="' + wrongChar + '"]').getAttribute('class');
+    assert(/wrong/.test(wrongClass), 'wrong option has wrong class');
+    const correctClass = await page.locator('.quiz-options button[data-char="' + wrongInfo.matches[0] + '"]').getAttribute('class');
+    assert(/correct/.test(correctClass), 'correct option has correct class');
+    await page.locator('[data-action="next-quiz"]').click();
+    await page.waitForSelector('.quiz-question');
+
+    const ambiguous = await page.evaluate(() => window.__kanjiQuizTest.setAmbiguousQuestion());
+    assert(ambiguous, 'ambiguous quiz question is available');
+    assert(ambiguous.matches.length >= 3, 'ambiguous group has 3+ matches');
+    const ambiguousAnswer = ambiguous.matches.find((ch) => ch !== ambiguous.answer);
+    assert(ambiguousAnswer, 'ambiguous group has a non-answer match');
+    await page.locator('.quiz-options button[data-char="' + ambiguousAnswer + '"]').click();
+    await page.waitForSelector('.quiz-feedback');
+    const ambiguousFeedback = await page.locator('.quiz-feedback').innerText();
+    assert(ambiguousFeedback.indexOf('せいかい！') >= 0, 'ambiguous homophone is accepted: ' + ambiguousFeedback.slice(0, 120));
+    const ambiguousClass = await page.locator('.quiz-options button[data-char="' + ambiguousAnswer + '"]').getAttribute('class');
+    assert(/correct/.test(ambiguousClass), 'ambiguous homophone has correct class');
+    assert(!/wrong/.test(ambiguousClass), 'ambiguous homophone is not marked wrong');
+    await page.locator('[data-action="next-quiz"]').click();
+    await page.waitForSelector('.quiz-question');
+    console.log('PASS | quiz wrong/ambiguous/next');
 
     // --- service worker / offline reload ---
     await page.evaluate(() => navigator.serviceWorker.ready);

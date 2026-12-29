@@ -41,7 +41,7 @@ jobs:
       - name: Verify PWA cache bump
         run: |
           echo "Checking sw.js for cache version..."
-          grep -q "kanji-quest-pwa-v6" sw.js || (echo "FAIL: sw.js cache not bumped"; exit 1)
+          grep -q "kanji-quest-pwa-v7" sw.js || (echo "FAIL: sw.js cache not bumped"; exit 1)
           echo "PWA cache OK"
 
       - name: Verify enrich-rest.js exists and has data

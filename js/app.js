@@ -230,6 +230,11 @@
     return candidates[0];
   }
 
+  function questionReading(k) {
+    var comp = compoundQuestion(k);
+    return comp ? comp.reading : (kreading(k) || k.char);
+  }
+
   function celebrateHTML(k) {
     return '<div class="screen">' +
       '<div class="celebrate" role="status">' +
@@ -640,11 +645,11 @@
 
   function renderQuiz() {
     if (!quizState.char) newQuestion();
-    var k = window.kanjiByChar(quizState.char);
     var opts = quizState.options.map(function (ch) {
       var state = "";
       if (quizState.answered) {
-        if (ch === quizState.char) state = "correct";
+        var k = window.kanjiByChar(ch);
+        if (k && questionReading(k) === quizState.reading) state = "correct";
         else if (ch === quizState.chosen) state = "wrong";
       }
       var disabled = quizState.answered ? "disabled" : "";
@@ -700,7 +705,7 @@
     quizState.char = answer;
     quizState.options = shuffle([answer].concat(shuffle(chars.filter(function (c) { return c !== answer; })).slice(0, 3)));
     // 熟語（kun + 送り仮名）があればその読みを出す。なければ従来の単字クイズ。
-    quizState.reading = comp ? comp.reading : (kreading(k) || k.char);
+    quizState.reading = questionReading(k);
     quizState.word = comp ? comp.word : "";
     quizState.answered = false;
     quizState.correct = false;
@@ -709,16 +714,65 @@
 
   function handleAnswer(ch) {
     if (quizState.answered) return;
+    var k = window.kanjiByChar(ch);
+    var correct = !!k && questionReading(k) === quizState.reading;
     quizState.chosen = ch;
-    if (ch === quizState.char) {
-      quizState.correct = true;
-      quizState.answered = true;
-    } else {
-      quizState.correct = false;
-      quizState.answered = true; // まちがいも「ここを みてみよう」で止める（減点なし）
+    quizState.correct = correct;
+    quizState.answered = true;
+    if (correct) {
+      // 曖昧な同音異字で選んだ場合も、その語（あれば）を正解表示に使う。
+      var comp = compoundQuestion(k);
+      quizState.word = comp ? comp.word : "";
     }
     renderQuiz();
   }
+
+  // Test-only hook: a deterministic ambiguous-homophone question for the e2e.
+  window.__kanjiQuizTest = {
+    readingFor: function (ch) {
+      var k = window.kanjiByChar(ch);
+      return k ? questionReading(k) : "";
+    },
+    setAmbiguousQuestion: function () {
+      var groups = {};
+      window.KANJI_DATA.forEach(function (k) {
+        var r = questionReading(k);
+        if (!r) return;
+        (groups[r] = groups[r] || []).push(k.char);
+      });
+      var reading = null;
+      for (var r in groups) {
+        if (groups[r].length >= 3) {
+          reading = r;
+          break;
+        }
+      }
+      if (!reading) return false;
+      var group = groups[reading];
+      var answer = group[0];
+      var options = group.slice(0, 4);
+      while (options.length < 4) {
+        var extra = window.KANJI_DATA[Math.floor(Math.random() * window.KANJI_DATA.length)].char;
+        if (options.indexOf(extra) === -1) options.push(extra);
+      }
+      quizState.char = answer;
+      quizState.options = shuffle(options);
+      quizState.reading = reading;
+      quizState.word = "";
+      quizState.answered = false;
+      quizState.correct = false;
+      quizState.chosen = null;
+      renderQuiz();
+      return {
+        reading: reading,
+        answer: answer,
+        options: options,
+        matches: options.filter(function (ch) {
+          return questionReading(window.kanjiByChar(ch)) === reading;
+        })
+      };
+    }
+  };
 
   // ---- 成果（これ よめる？） ----
   var reveal = { list: [], idx: 0, revealed: false };
