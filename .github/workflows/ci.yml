@@ -1,0 +1,50 @@
+name: CI — Kanji Quest
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Lint (placeholder)
+        run: echo 'No linter configured'
+
+      - name: Verify PWA cache bump
+        run: |
+          echo "Checking sw.js for cache version..."
+          grep -q "kanji-quest-pwa-v5" sw.js || (echo "FAIL: sw.js cache not bumped"; exit 1)
+          echo "PWA cache OK"
+
+      - name: Verify enrich-rest.js exists and has data
+        run: |
+          echo "Checking enrich-rest.js..."
+          test -f js/enrich-rest.js && echo "exists" || (echo "FAIL: missing"; exit 1)
+          node -e "
+            const fs=require('fs'); const t=fs.readFileSync('js/enrich-rest.js','utf-8'); const m=t.match(/window\.KANJI_ENRICH_REST = (\{.*?\});\s*$/s);
+            if (!m) { console.error('FAIL: no KANJI_ENRICH_REST'); process.exit(1); }
+            const o=JSON.parse(m[1]); console.log('entries:', Object.keys(o).length);
+            const p=Object.values(o).filter(d=>d.meaning==='日本語の説明は準備中').length;
+            console.log('placeholder:', p);
+            if (Object.keys(o).length !== 1515) { console.error('FAIL: expected 1515 entries'); process.exit(1); }
+            if (p !== 143) { console.error('FAIL: expected 143 placeholders'); process.exit(1); }
+            console.log('enrich-rest.js OK');
+          "

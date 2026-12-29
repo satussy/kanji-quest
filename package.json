@@ -1,0 +1,12 @@
+{
+  "name": "kanji-quest",
+  "version": "1.0.0",
+  "description": "Kanji Quest - Japanese kanji learning PWA",
+  "main": "index.html",
+  "scripts": {
+    "test": "node test/run-tests.js",
+    "lint": "echo 'No linter configured'"
+  },
+  "author": "satussy",
+  "license": "MIT"
+}
