@@ -44,6 +44,16 @@
   <script src="js/data.js"></script>
   <script src="js/kanji-level-4.js"></script>
   <script src="js/enrich-4-6.js"></script>
+  <script src="js/enrich-rest.js"></script>
+  <script>
+    (function () {
+      var enrich = window.KANJI_ENRICH_REST || {};
+      window.KANJI_DATA.forEach(function (k) {
+        var e = enrich[k.char];
+        if (e && e.meaning) k.meaning = e.meaning;
+      });
+    })();
+  </script>
   <script src="js/store.js"></script>
   <script src="js/app.js"></script>
   <script>

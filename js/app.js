@@ -194,6 +194,42 @@
     return '<p class="readings">' + parts.join(' ・ ') + '</p>';
   }
 
+  // 熟語（kun 読み＋送り仮名）をクイズ用に1つ選ぶ。
+  // 例: 勉 → { word: "勉める", reading: "つとめる" }（答えの頭の漢字は 勉）
+  // 条件: 語が頭の漢字から始まり、読みが kun 読みで始まり、残りが送り仮名（ひらがな）であること。
+  // 音読みだけの熟語（例: 勉学 = べんがく）や、kun 読みそのもの（送り仮名なし）は対象外。
+  function compoundQuestion(k) {
+    if (!k) return null;
+    var kun = (k.kun || "").trim().replace(/-+$/, "");
+    if (!kun) return null;
+    var candidates = [];
+    var seen = {};
+    (k.compounds || []).forEach(function (c) {
+      if (!c || !c.word || !c.reading) return;
+      if (c.word.charAt(0) !== k.char) return; // 頭の漢字が語の最初の字
+      var reading = (c.reading || "").trim();
+      if (!reading || reading === kun) return; // 送り仮名なし
+      if (reading.indexOf(kun) !== 0) return; // kun 読みで始まらない（音読みの熟語など）
+      var okurigana = reading.slice(kun.length);
+      if (!okurigana || !/^[ぁ-ゖー]+$/.test(okurigana)) return; // 残りがひらがなでない
+      if (seen[reading]) return;
+      seen[reading] = true;
+      candidates.push({ word: c.word, reading: reading });
+    });
+    if (!candidates.length) return null;
+    candidates.sort(function (a, b) {
+      // 短い読み・短い語を優先（quiz で読みが分かりやすい）
+      if (a.reading.length !== b.reading.length) return a.reading.length - b.reading.length;
+      if (a.word.length !== b.word.length) return a.word.length - b.word.length;
+      // 同じ長さなら、て/で 形の活用形より辞書形を優先（例: 勉める > 勉めて）
+      var aTe = /[てで]$/.test(a.word);
+      var bTe = /[てで]$/.test(b.word);
+      if (aTe !== bTe) return aTe ? 1 : -1;
+      return 0;
+    });
+    return candidates[0];
+  }
+
   function celebrateHTML(k) {
     return '<div class="screen">' +
       '<div class="celebrate" role="status">' +
@@ -617,8 +653,9 @@
 
     var feedback = "";
     if (quizState.answered) {
+      var correctNote = quizState.word ? " " + quizState.word + "（" + quizState.reading + "）" : "";
       feedback = quizState.correct
-        ? '<div class="quiz-feedback">せいかい！ <button class="btn btn-primary mt" data-action="next-quiz">つぎの もんだい</button></div>'
+        ? '<div class="quiz-feedback">せいかい！' + correctNote + ' <button class="btn btn-primary mt" data-action="next-quiz">つぎの もんだい</button></div>'
         : '<div class="quiz-feedback gentle">ここを みてみよう（まちがえても だいじょうぶ）<button class="btn btn-ghost mt" data-action="next-quiz">つぎの もんだい</button></div>';
     } else {
       feedback = '<div class="quiz-feedback">「' + quizState.reading + '」は どれかな？</div>';
@@ -649,7 +686,7 @@
     setActiveTab("quiz");
   }
 
-  var quizState = { char: null, options: [], reading: "", answered: false, correct: false, chosen: null };
+  var quizState = { char: null, options: [], reading: "", word: "", answered: false, correct: false, chosen: null };
   function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -658,11 +695,13 @@
   function newQuestion() {
     var chars = window.KANJI_DATA.map(function (k) { return k.char; });
     var answer = chars[Math.floor(Math.random() * chars.length)];
-    var distractors = shuffle(chars.filter(function (c) { return c !== answer; })).slice(0, 3);
-    quizState.char = answer;
-    quizState.options = shuffle([answer].concat(distractors));
     var k = window.kanjiByChar(answer);
-    quizState.reading = kreading(k) || k.char;
+    var comp = compoundQuestion(k);
+    quizState.char = answer;
+    quizState.options = shuffle([answer].concat(shuffle(chars.filter(function (c) { return c !== answer; })).slice(0, 3)));
+    // 熟語（kun + 送り仮名）があればその読みを出す。なければ従来の単字クイズ。
+    quizState.reading = comp ? comp.reading : (kreading(k) || k.char);
+    quizState.word = comp ? comp.word : "";
     quizState.answered = false;
     quizState.correct = false;
     quizState.chosen = null;
@@ -1130,7 +1169,7 @@
           '<input id="zk-search" class="zk-search" type="search" placeholder="かんじ・よみ・いみで さがす" aria-label="search" />' +
           '<div class="zk-pill-row" role="group" aria-label="テーマ">' + pillsHTML + "</div>" +
           '<div class="zk-filter-row">' +
-            '<button type="button" class="zk-pill" data-zk-uncollected="true" aria-pressed="' + (zukanState.uncollected ? "true" : "false") + '">' + (zukanState.uncollected ? "すべて" : "まだやっていない") + "</button>" +
+            '<button type="button" class="zk-pill" data-zk-uncollected="true" aria-pressed="' + (zukanState.uncollected ? "true" : "false") + '" aria-label="' + (zukanState.uncollected ? "まだやっていないだけを表示中（クリックですべて表示）" : "まだやっていないだけを表示") + '">まだやっていない</button>' +
           "</div>" +
         "</section>" +
 
@@ -1163,7 +1202,7 @@
       zukanState.uncollected = !zukanState.uncollected;
       zukanState.page = 1;
       uncollectedBtn.setAttribute("aria-pressed", zukanState.uncollected ? "true" : "false");
-      uncollectedBtn.setAttribute("aria-label", zukanState.uncollected ? "まだやっていないだけを表示（現在はすべて表示）" : "まだやっていないだけを表示");
+      uncollectedBtn.setAttribute("aria-label", zukanState.uncollected ? "まだやっていないだけを表示中（クリックですべて表示）" : "まだやっていないだけを表示");
       renderZukanList();
     });
 
