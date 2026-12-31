@@ -213,6 +213,24 @@ async function main() {
     await page.waitForSelector('.quiz-question');
     console.log('PASS | quiz wrong/ambiguous/next');
 
+    // Reading regression: にがおえ is 似 (似顔絵), not 嬢.
+    const readingPairs = await page.evaluate(() => {
+      const niji = window.kanjiByChar('似');
+      const jiu = window.kanjiByChar('嬢');
+      return {
+        nijiReading: window.__kanjiQuizTest.readingFor('似'),
+        jiuReading: window.__kanjiQuizTest.readingFor('嬢'),
+        nijiCompounds: (niji ? niji.compounds || [] : []).map((c) => c.word + ':' + c.reading),
+        jiuCompounds: (jiu ? jiu.compounds || [] : []).map((c) => c.word + ':' + c.reading)
+      };
+    });
+    assert(readingPairs.nijiReading === 'にがおえ', '似 should map to にがおえ (似顔絵)');
+    assert(readingPairs.jiuReading !== 'にがおえ', '嬢 must not map to にがおえ');
+    assert(readingPairs.jiuReading.indexOf('じょう') >= 0, '嬢 should retain じょう reading');
+    assert(readingPairs.nijiCompounds.indexOf('似顔絵:にがおえ') >= 0, '似 should have 似顔絵/にがおえ');
+    assert(readingPairs.jiuCompounds.indexOf('嬢:じょう') >= 0, '嬢 should have 嬢/じょう');
+    console.log('PASS | reading map 似/にがおえ vs 嬢/じょう');
+
     // --- service worker / offline reload ---
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload({ waitUntil: 'networkidle' });
