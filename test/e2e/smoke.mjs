@@ -231,6 +231,67 @@ async function main() {
     assert(readingPairs.jiuCompounds.indexOf('嬢:じょう') >= 0, '嬢 should have 嬢/じょう');
     console.log('PASS | reading map 似/にがおえ vs 嬢/じょう');
 
+    // --- quest must not include collected kanji; shorter/empty when needed ---
+    await page.goto(base + '/#/home', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      localStorage.setItem('kq_collected_v1', JSON.stringify(['一', '人']));
+      localStorage.removeItem('kq_quest_v1');
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.KANJI_DATA && window.KANJI_DATA.length === 2136);
+    const questExcluded = await page.evaluate(() => {
+      const q = window.Store.quest();
+      const collected = window.Store.collected();
+      return { chars: q.chars, collected: Array.from(collected), total: q.chars.length };
+    });
+    assert(questExcluded.chars.length === 3, 'quest has 3 chars when enough remain, got ' + questExcluded.chars.length);
+    assert(questExcluded.chars.every(function (c) { return questExcluded.collected.indexOf(c) === -1; }),
+      'quest must exclude collected chars: ' + questExcluded.chars.join(','));
+    const questUI = await page.locator('.quest-item .qi-kanji').allInnerTexts();
+    assert(questUI.length === 3, 'home shows 3 quest items, got ' + questUI.length);
+    assert(questUI.every(function (c) { return ['一', '人'].indexOf(c) === -1; }),
+      'home quest must exclude collected chars: ' + questUI.join(','));
+    console.log('PASS | quest excludes collected');
+
+    // Fewer than 3 uncollected: use the remaining ones, never collected ones.
+    await page.evaluate(() => {
+      const all = window.KANJI_DATA.map(function (k) { return k.char; });
+      const keep = ['一', '人'];
+      localStorage.setItem('kq_collected_v1', JSON.stringify(all.filter(function (c) { return keep.indexOf(c) === -1; })));
+      localStorage.removeItem('kq_quest_v1');
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.KANJI_DATA && window.KANJI_DATA.length === 2136);
+    const questShort = await page.evaluate(() => {
+      const q = window.Store.quest();
+      const collected = window.Store.collected();
+      return { chars: q.chars, total: q.chars.length, collected: Array.from(collected) };
+    });
+    assert(questShort.chars.length === 2, 'quest uses remaining 2 when fewer than 3, got ' + questShort.chars.length);
+    assert(questShort.chars.indexOf('一') !== -1 && questShort.chars.indexOf('人') !== -1,
+      'short quest should use the remaining 一/人: ' + questShort.chars.join(','));
+    assert(questShort.chars.every(function (c) { return questShort.collected.indexOf(c) === -1; }),
+      'short quest must exclude collected chars: ' + questShort.chars.join(','));
+    const shortUI = await page.locator('.quest-item .qi-kanji').allInnerTexts();
+    assert(shortUI.length === 2, 'home shows 2 quest items when only 2 remain, got ' + shortUI.length);
+    console.log('PASS | quest shorter than 3 when needed');
+
+    // All collected: quest is empty, not a list of collected kanji.
+    await page.evaluate(() => {
+      localStorage.setItem('kq_collected_v1', JSON.stringify(window.KANJI_DATA.map(function (k) { return k.char; })));
+      localStorage.removeItem('kq_quest_v1');
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.KANJI_DATA && window.KANJI_DATA.length === 2136);
+    const questEmpty = await page.evaluate(() => {
+      const q = window.Store.quest();
+      return { chars: q.chars, total: q.chars.length };
+    });
+    assert(questEmpty.chars.length === 0, 'quest is empty when all collected, got ' + questEmpty.chars.length);
+    const emptyUI = await page.locator('.st-quest').innerText();
+    assert(emptyUI.indexOf('ぜんぶ') >= 0, 'empty quest should say all collected, got: ' + emptyUI.slice(0, 200));
+    console.log('PASS | quest empty when all collected');
+
     // --- service worker / offline reload ---
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload({ waitUntil: 'networkidle' });

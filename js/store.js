@@ -34,19 +34,23 @@
     }
   }
 
-  // 日付から 3 字を決定的に選ぶ（同じ日は毎回同じ）。KANJIDIC2 由来の全 2,136 字から。
-  function pickQuestChars(dateStr, n) {
+  // 日付から 3 字を決定的に選ぶ（同じ日は毎回同じ）。取得済みは除外し、
+  // 残りが 3 未満なら残りだけ、0 なら [] を返す。
+  function pickQuestChars(dateStr, n, collectedSet) {
     var data = window.KANJI_DATA;
     if (!data || !data.length) return [];
+    var collected = collectedSet || new Set();
+    var pool = data.filter(function (k) { return !collected.has(k.char); });
+    if (!pool.length) return [];
     var s = 2166136261 >>> 0;
     for (var i = 0; i < dateStr.length; i++) s = (s ^ dateStr.charCodeAt(i)) >>> 0;
     var seen = {};
     var out = [];
     var guard = 0;
-    while (out.length < n && guard < data.length * 200) {
+    while (out.length < n && guard < pool.length * 200) {
       s = (s * 1664525 + 1013904223) >>> 0;
-      var j = s % data.length;
-      if (!seen[j]) { seen[j] = true; out.push(data[j].char); }
+      var j = s % pool.length;
+      if (!seen[j]) { seen[j] = true; out.push(pool[j].char); }
       guard++;
     }
     return out;
@@ -101,7 +105,7 @@
       var q = readJSON(KEY_QUEST, null);
       var tk = todayKey();
       if (!q || q.date !== tk) {
-        var chars = pickQuestChars(tk, QUEST_SIZE);
+        var chars = pickQuestChars(tk, QUEST_SIZE, this.collected());
         q = { date: tk, chars: chars, done: [] };
         writeJSON(KEY_QUEST, q);
       }

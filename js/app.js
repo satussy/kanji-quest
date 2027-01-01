@@ -277,6 +277,7 @@
     var collectedSet = Store.collected();
     var collected = collectedSet.size;
     var quest = Store.questProgress();
+    var questTotal = quest.chars.length;
 
     var circlesHTML = "";
     for (var i = 0; i < GOAL; i++) {
@@ -321,6 +322,21 @@
 
     var specialChar = pickLevel4PlusChar();
 
+    var questCharsHTML = questTotal
+      ? quest.chars.map(function (c) {
+          var done = quest.done.indexOf(c) !== -1;
+          var href = done ? "#/kanji/" + encodeURIComponent(c) : "#/write/" + encodeURIComponent(c);
+          return '<a class="quest-item' + (done ? " is-done" : "") + '" href="' + href + '">' +
+            '<span class="qi-kanji">' + c + '</span>' +
+            (done ? '<span class="qi-state">できた</span><span class="material-symbols-outlined qi-check">check</span>' : '') +
+          '</a>';
+        }).join("")
+      : '<div class="st-quest-empty st-empty">きょうの クエストは ぜんぶ かいたよ。<br><a class="st-btn st-btn--primary" href="#/zukan">ずかんを みる</a></div>';
+
+    var questNote = questTotal === 0
+      ? 'きょうの クエストは ぜんぶ かいたよ。'
+      : questTotal + 'こ かいたら クエスト できた。ペナルティや タイマーは なし。';
+
     app.innerHTML = '<div class="stitch-home">' +
       '<header class="st-header">' +
         '<div class="st-brand">' +
@@ -360,20 +376,11 @@
 
       '<section class="st-card st-quest">' +
         '<div class="st-quest-head">' +
-          '<h2 class="st-quest-title">きょうのクエスト 3こ</h2>' +
+          '<h2 class="st-quest-title">きょうのクエスト ' + questTotal + 'こ</h2>' +
           '<span class="st-count">' + quest.done.length + ' / ' + quest.total + '</span>' +
         '</div>' +
-        '<div class="st-quest-chars">' +
-          quest.chars.map(function (c) {
-            var done = quest.done.indexOf(c) !== -1;
-            var href = done ? "#/kanji/" + encodeURIComponent(c) : "#/write/" + encodeURIComponent(c);
-            return '<a class="quest-item' + (done ? " is-done" : "") + '" href="' + href + '">' +
-              '<span class="qi-kanji">' + c + '</span>' +
-              (done ? '<span class="qi-state">できた</span><span class="material-symbols-outlined qi-check">check</span>' : '') +
-            '</a>';
-          }).join("") +
-        '</div>' +
-        '<p class="st-note">3こ かいたら クエスト できた。ペナルティや タイマーは なし。</p>' +
+        '<div class="st-quest-chars">' + questCharsHTML + '</div>' +
+        '<p class="st-note">' + questNote + '</p>' +
       '</section>' +
 
       '<section class="st-themes">' + themesHTML + '</section>' +
